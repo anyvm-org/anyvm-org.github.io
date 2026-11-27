@@ -456,13 +456,31 @@
   </p>
   <p lang="en">
     FreeBSD with Mach IPC and <code>launchd</code> as PID 1 -- there is no
-    <code>rc.d</code>. Built from a rolling upstream tag, so the release you
-    get is resolved at build time.
+    <code>rc.d</code>. Built from upstream's rolling preview ISOs, so the
+    release you get is resolved at build time. Two variants: the Server
+    Preview is release <code>continuous</code> (the default), the Desktop
+    Preview is <code>continuous-desktop</code>, whose graphical session runs on
+    the VNC / web console. Both are installed by upstream's own installer onto
+    a ZFS root.
   </p>
   <p lang="zh">
     带 Mach IPC 的 FreeBSD，PID 1 是 <code>launchd</code> —— 没有
-    <code>rc.d</code>。它从上游的滚动标签构建，所以你拿到的是哪个版本，在构建时才定。
+    <code>rc.d</code>。它从上游滚动发布的预览版 ISO 构建，所以你拿到的是哪个版本，在构建时才定。
+    有两个变体：Server 预览版是 release <code>continuous</code>（默认），
+    Desktop 预览版是 <code>continuous-desktop</code>，图形界面在 VNC / Web 控制台上。
+    两者都由上游自己的安装程序装到 ZFS 根文件系统上。
   </p>
+  <ul>
+    <li>
+      <span lang="en"><strong>No sshfs.</strong> The NEXTBSD kernel loads no
+      modules and ships no <code>kldload</code>, so fusefs is unavailable;
+      folder sync is <code>rsync</code>, <code>scp</code>, <code>nfs</code> or
+      <code>tar</code>.</span>
+      <span lang="zh"><strong>没有 sshfs。</strong>NEXTBSD 内核不加载模块，也没有
+      <code>kldload</code>，所以用不了 fusefs；目录共享用 <code>rsync</code>、
+      <code>scp</code>、<code>nfs</code> 或 <code>tar</code>。</span>
+    </li>
+  </ul>
 
   <h2 id="opnsense" data-fam="bsd">OPNsense</h2>
   <p class="meta">
