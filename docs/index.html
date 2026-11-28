@@ -130,7 +130,10 @@
 <span class="s">$</span> pipx ensurepath   <span class="cm"># first time only, then reopen the shell</span></pre>
     </div>
     <span lang="en">Or a virtualenv:</span><span lang="zh">或者用虚拟环境：</span>
-    <code>python3 -m venv ~/.venvs/anyvm &amp;&amp; ~/.venvs/anyvm/bin/pip install anyvm.py</code>
+    <div class="code">
+<pre><span class="s">$</span> python3 -m venv ~/.venvs/anyvm
+<span class="s">$</span> ~/.venvs/anyvm/bin/pip install anyvm.py</pre>
+    </div>
   </div>
 
   <h3 lang="en">Homebrew (macOS)</h3><h3 lang="zh">Homebrew（macOS）</h3>
@@ -385,7 +388,7 @@
         <tr><td><code>nfs</code></td><td><span lang="en">The bundled user-space NFS server (<a href="https://github.com/anyvm-org/nfsd">nfsd</a>). No kernel nfsd, no root, works on Linux, macOS and Windows hosts.</span><span lang="zh">自带的用户态 NFS 服务器（<a href="https://github.com/anyvm-org/nfsd">nfsd</a>）。不用内核 nfsd，不用 root，Linux、macOS、Windows 宿主都能用。</span></td></tr>
         <tr><td><code>sys-nfs</code></td><td><span lang="en">The host's kernel NFS server. Linux host with root only.</span><span lang="zh">宿主的内核 NFS 服务器。只能在有 root 的 Linux 宿主上用。</span></td></tr>
         <tr><td><code>scp</code></td><td><span lang="en">A one-shot copy, for guests where a live mount is a bad idea.</span><span lang="zh">一次性拷贝，给那些不适合做实时挂载的系统用。</span></td></tr>
-        <tr><td><code>tar</code></td><td><span lang="en">A one-shot copy each way, streamed as a ustar archive over the guest's own exec channel (ssh, or telnet where there is no sshd). Needs no mount privileges, works from any host. The default and only backend for ReactOS and LiberNT.</span><span lang="zh">两个方向各拷一次，打成 ustar 包走客户机自己的执行通道（有 sshd 走 ssh，没有就走 telnet）。不需要挂载权限，什么宿主都能用。ReactOS 和 LiberNT 的默认值，也是它们唯一能用的后端。</span></td></tr>
+        <tr><td><code>tar</code></td><td><span lang="en">A one-shot copy each way, streamed as a ustar archive over the guest's own exec channel (ssh, or telnet where there is no sshd). Needs no mount privileges, works from any host. The default and only backend for ReactOS, LiberNT, RISC OS and Redox OS.</span><span lang="zh">两个方向各拷一次，打成 ustar 包走客户机自己的执行通道（有 sshd 走 ssh，没有就走 telnet）。不需要挂载权限，什么宿主都能用。ReactOS、LiberNT、RISC OS 和 Redox OS 的默认值，也是它们唯一能用的后端。</span></td></tr>
         <tr><td><code>9p</code></td><td><span lang="en">Plan&nbsp;9 only, and its default there. Mounts the guest's 9P share on the host, so it needs a Linux host.</span><span lang="zh">只用于 Plan&nbsp;9，也是它的默认值。把虚拟机的 9P 共享挂到宿主上，所以需要 Linux 宿主。</span></td></tr>
       </tbody>
     </table>

@@ -40,10 +40,13 @@
      this ink ground, which is under the 3:1 that non-text UI needs. The hue
      is kept; only the lightness moves.
 
-     Four projects publish no palette at all -- MidnightBSD's logo is a plain
-     outline, NextBSD's site is greyscale, the Hurd logo is monochrome, and
-     9front uses the stock werc theme. Those are marked DERIVED and are not
-     presented anywhere as official. */
+     Five entries are marked DERIVED, because none of them is a colour the
+     project itself publishes: MidnightBSD's logo is a plain outline,
+     NextBSD's site is greyscale, the Hurd logo is monochrome, and Redox's
+     marks are plain black. LiberNT does publish one colour, the blue of its
+     mark, but it falls in the hue band ReactOS already holds, one matrix row
+     above it. Redox and LiberNT carry their full reasoning beside the entry.
+     DERIVED values are not presented anywhere as official. */
 
   --os-freebsd:     #e2504a;  /* freebsd.org main.min.css #ab2b28, lifted */
   --os-hardenedbsd: #2fbef2;  /* logo wordmark 2014-08-21_logo_small_03_0_0.png, as-is */
@@ -135,10 +138,13 @@
   --r:    6px;
   --r-lg: 10px;
   --wrap: 1140px;
-  /* Cell pitch of the hero matrix. Sized so the figure stands as tall as the
-     headline column beside it -- it is the hero's other half, not a footnote
-     to it. Reduced on narrow screens where it stacks underneath instead. */
+  /* Hero matrix geometry: --cell is the column pitch, --row the row height.
+     Rows are kept flat so 28 guests stand about as tall as the headline
+     column beside it (706 px at 1440x900) -- it is the hero's other half,
+     not a footnote to it. Both shrink on narrow screens, where the figure
+     stacks underneath instead. */
   --cell: 33px;
+  --row: 19px;
 }
 
 /* Dark surfaces. Applied on two paths that must stay in step:
@@ -722,11 +728,11 @@ code, kbd, samp, pre { font-family: var(--mono); }
   text-align: right;
   padding-right: 13px;
   white-space: nowrap;
-  line-height: calc(var(--cell) - 3px);
+  line-height: var(--row);
 }
 
 .cov-cell {
-  width: var(--cell); height: calc(var(--cell) - 3px);
+  width: var(--cell); height: var(--row);
   border-radius: 2px;
   background: rgba(134, 163, 180, 0.08);
   box-shadow: inset 0 0 0 1px rgba(134, 163, 180, 0.1);
@@ -785,10 +791,10 @@ code, kbd, samp, pre { font-family: var(--mono); }
 }
 
 @media (max-width: 1000px) {
-  .cov { --cell: 19px; }
+  .cov { --cell: 19px; --row: 16px; }
 }
 @media (max-width: 420px) {
-  .cov { --cell: 15px; }
+  .cov { --cell: 15px; --row: 12px; }
   .cov-os { font-size: 0.63rem; padding-right: 7px; }
 }
 

@@ -54,10 +54,13 @@ never from memory -- and the source is recorded beside every value in
 colour was chosen for a white page and would fall under 3:1 on the ink ground;
 the hue is kept, only lightness moves.
 
-Four projects publish no palette at all (MidnightBSD's logo is a plain
-outline, NextBSD's site is greyscale, the Hurd logo is monochrome, 9front uses
-the stock werc theme). Those are marked `DERIVED` in the CSS and must not be
-presented anywhere as official.
+Five colours are marked `DERIVED` in the CSS, because none of them is a colour
+the project itself publishes: MidnightBSD's logo is a plain outline, NextBSD's
+site is greyscale, the Hurd logo is monochrome, and Redox's marks are plain
+black. LiberNT does publish one colour, the blue of its mark, but it falls in
+the hue band ReactOS already holds, one matrix row above it. The CSS records
+the full reasoning beside the Redox and LiberNT entries. None of the five may
+be presented anywhere as official.
 
 The lineage hues (`--fam-*`) still exist, but only for the builder pills in
 the ecosystem section -- the matrix no longer uses them.
