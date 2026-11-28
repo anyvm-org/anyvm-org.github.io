@@ -104,6 +104,7 @@
     <li><a href="#hurd">GNU Hurd</a></li>
     <li><a href="#plan9">Plan 9</a></li>
     <li><a href="#reactos">ReactOS</a></li>
+    <li><a href="#libernt">LiberNT</a></li>
     <li><a href="#riscos">RISC OS</a></li>
     <li><a href="#redox">Redox OS</a></li>
   </ul>
@@ -983,14 +984,15 @@
     tools it bundles are all clients -- so reactos-builder cross-compiles a
     small Win32 telnet daemon, copies it onto the volume while the guest is
     offline, and registers it as a boot-time service. AnyVM drives the guest
-    over that channel, the same transport it uses for 9front. It authenticates
-    nobody and is reachable only through the loopback-bound QEMU forward.
+    over that channel, the same transport it uses for 9front and LiberNT. It
+    authenticates nobody and is reachable only through the loopback-bound QEMU
+    forward.
   </p>
   <p lang="zh">
     <strong>镜像自带一个 telnet 服务端。</strong>ReactOS 完全没有远程访问服务 ——
     没有 sshd，自带的网络工具也全是客户端 —— 所以 reactos-builder 交叉编译了一个很小的
     Win32 telnet 守护进程，在客户机关机状态下拷进磁盘，并注册成开机启动的服务。AnyVM
-    通过这个通道驱动客户机，用的是和 9front 相同的传输方式。它不做任何认证，只能经由
+    通过这个通道驱动客户机，用的是和 9front、LiberNT 相同的传输方式。它不做任何认证，只能经由
     绑定在回环地址上的 QEMU 端口转发访问。
   </p>
   <p lang="en">
@@ -1047,6 +1049,149 @@
     balloon 和 RNG 驱动，所以 AnyVM 给它 IDE 磁盘、e1000 网卡和 QEMU 的 std VGA，
     并且不挂 balloon 和 RNG 设备。用 virtio 磁盘的话根本进不了桌面 —— 启动驱动找不到
     磁盘，客户机直接 0x7B 蓝屏。
+  </p>
+
+  <h2 id="libernt" data-fam="research">LiberNT</h2>
+  <p class="meta">
+    <span>x86_64 &middot; aarch64 &middot; nt10.0-043-2555</span>
+    <span><a href="https://github.com/anyvm-org/libernt-builder">libernt-builder</a></span>
+  </p>
+  <p lang="en">
+    A fork of ReactOS that targets NT 10.0, and a <strong>tech
+    preview</strong> here: upstream publishes only Debug snapshot builds, every
+    one of them marked pre-release. Unlike ReactOS it ships for x86_64 and
+    aarch64. There is one release, <code>nt10.0-043-2555</code>, and a bare
+    <code>--os libernt</code> resolves to it. Project page:
+    <a href="https://libernt.com">libernt.com</a>; upstream images:
+    <a href="https://github.com/LiberNT/LiberNT/releases">github.com/LiberNT/LiberNT/releases</a>.
+  </p>
+  <p lang="zh">
+    LiberNT 是 ReactOS 的分支，目标是 NT 10.0，在这里属于<strong>技术预览</strong>：上游只发布
+    Debug 版的快照构建，而且全部标为 pre-release。和 ReactOS 不同，它有 x86_64 和 aarch64
+    两种架构。目前只有一个版本 <code>nt10.0-043-2555</code>，只写 <code>--os libernt</code>
+    就会解析到它。项目主页：<a href="https://libernt.com">libernt.com</a>；上游镜像：
+    <a href="https://github.com/LiberNT/LiberNT/releases">github.com/LiberNT/LiberNT/releases</a>。
+  </p>
+  <p lang="en">
+    <strong>Commands report status.</strong> A <code>-- &lt;cmd&gt;</code> run
+    (and <code>--attach</code>) chains a completion marker onto the command,
+    waits until it actually finishes, and AnyVM exits 0 on success and 1 on
+    failure -- pass or fail, not the command's own number.
+    <code>--exec-timeout-sec</code> (default 7200) only bounds a wedged guest:
+    a marker that never arrives is reported as 124, and a telnet session that
+    breaks as 255. Its cmd.exe behaves like ReactOS's: a failed
+    <code>dir</code> still reads as success, while <code>type</code> of a
+    missing file and <code>cmd /c exit 1</code> report failure.
+  </p>
+  <p lang="zh">
+    <strong>命令带退出码。</strong><code>-- &lt;cmd&gt;</code>（以及
+    <code>--attach</code>）会在命令后面链上一个结束标记，等命令真正跑完，成功时 AnyVM
+    以 0 退出，失败时以 1 退出 —— 只分成败，不是命令自己的退出码。
+    <code>--exec-timeout-sec</code>（默认 7200 秒）只是给卡死的客户机兜底：等不到标记按
+    124 上报，telnet 会话本身断掉按 255 上报。它的 cmd.exe 和 ReactOS 的一样：失败的
+    <code>dir</code> 仍当成功，而 <code>type</code> 一个不存在的文件、<code>cmd /c exit 1</code>
+    都会报失败。
+  </p>
+  <p lang="en">
+    <strong>The image carries its own telnet server.</strong> There is no
+    sshd, so libernt-builder bakes in <code>anyvmtd</code>, a small Win32
+    telnet server that asks for no login. AnyVM drives the guest over it
+    exactly as it drives ReactOS -- the same transport it uses for 9front,
+    RISC OS and Redox.
+  </p>
+  <p lang="zh">
+    <strong>镜像自带一个 telnet 服务端。</strong>客户机里没有 sshd，所以 libernt-builder
+    烤进去一个 <code>anyvmtd</code> —— 一个不要求登录的小型 Win32 telnet 服务端。AnyVM
+    通过它驱动客户机，方式和 ReactOS 完全一样，也是它用在 9front、RISC OS、Redox 上的
+    同一种传输。
+  </p>
+  <p lang="en">
+    <strong>Directory sync is tar, and it is the default here.</strong>
+    <code>--sync tar</code> streams each shared folder as a ustar archive over
+    that same telnet channel, handled in the guest by the busybox-w32
+    <code>tar</code> the builder puts at <code>C:\anyvm\tar.exe</code>: host to
+    guest at boot, guest back to host once your command finishes. It is a
+    one-shot copy in each direction rather than a live mount, so nothing is
+    pulled back in <code>--detach</code> mode, and it is the only backend this
+    guest has. Guest paths are Windows-style: <code>-v "$PWD:C:\work"</code>.
+  </p>
+  <p lang="zh">
+    <strong>目录同步走 tar，也是这里的默认值。</strong><code>--sync tar</code>
+    把每个共享目录打成 ustar 包，从同一条 telnet 通道里流过去，客户机这边由构建器放在
+    <code>C:\anyvm\tar.exe</code> 的 busybox-w32 <code>tar</code> 处理：开机时从宿主推给
+    客户机，命令跑完后再从客户机拉回宿主。两个方向都是一次性拷贝，不是实时挂载，所以
+    <code>--detach</code> 模式下不会回拉；这也是这个客户机唯一可用的后端。客户机侧的路径是
+    Windows 风格的：<code>-v "$PWD:C:\work"</code>。
+  </p>
+  <p lang="en">
+    <strong>The disk is upstream's own.</strong> libernt-builder starts from
+    the pre-installed image upstream publishes; on top of it, the builder
+    grows the NTFS <code>C:</code> volume by 200 GB, sets the boot menu
+    timeout to 0, and adds <code>C:\anyvm</code> with <code>anyvmtd</code> and
+    <code>tar</code>.
+  </p>
+  <p lang="zh">
+    <strong>磁盘就是上游自己的。</strong>libernt-builder 从上游发布的预装镜像出发，在它之上
+    把 NTFS 的 <code>C:</code> 卷扩大 200 GB，把启动菜单超时设为 0，再加上装着
+    <code>anyvmtd</code> 和 <code>tar</code> 的 <code>C:\anyvm</code>。
+  </p>
+  <p lang="en">
+    <strong>x86_64 caps RAM at 3072 MB.</strong> The guest gets a
+    <code>pc</code> machine, an AHCI disk, an e1000 NIC and QEMU's std VGA, and
+    never more than 3072 MB of memory, even when <code>--mem</code> asks for
+    more. From 3.5 GB up, guest RAM crosses the 4 GB line, and LiberNT's HAL
+    bug-checks when one of its 32-bit DMA drivers is handed a buffer above it.
+  </p>
+  <p lang="zh">
+    <strong>x86_64 内存封顶 3072 MB。</strong>客户机用的是 <code>pc</code> 机型、AHCI 磁盘、
+    e1000 网卡和 QEMU 的 std VGA，内存最多给 3072 MB，<code>--mem</code> 要得再多也一样。
+    从 3.5 GB 起，客户机内存就会越过 4 GB 线，而 LiberNT 的 32 位 DMA 驱动一旦拿到 4 GB
+    以上的缓冲区，它的 HAL 就会蓝屏（bug-check）。
+  </p>
+  <p lang="en">
+    <strong>aarch64 has its own device set.</strong> A UEFI <code>virt</code>
+    machine with an NVMe disk, virtio-net and a <code>ramfb</code>
+    framebuffer, because LiberNT's arm64 build has no virtio-blk or virtio-gpu
+    driver. There is no RAM cap on this architecture.
+  </p>
+  <p lang="zh">
+    <strong>aarch64 用另一套设备。</strong>UEFI 启动的 <code>virt</code> 机型，配 NVMe 磁盘、
+    virtio-net 网卡和 <code>ramfb</code> 帧缓冲 —— 因为 LiberNT 的 arm64 版本没有
+    virtio-blk 和 virtio-gpu 驱动。这个架构上没有内存上限。
+  </p>
+  <p lang="en">
+    <strong>Accelerators, as verified by AnyVM's CI on all three host
+    families.</strong> On Linux, KVM, with the one exception below. On macOS
+    (Apple silicon), x86_64 runs under TCG and aarch64 under HVF. On Windows,
+    x86_64 only, under WHPX: no guest runs aarch64 on a Windows host, because
+    AnyVM finds no aarch64 UEFI firmware in the Windows QEMU build.
+  </p>
+  <p lang="zh">
+    <strong>加速器（AnyVM 的 CI 在三类宿主上都验证过）。</strong>Linux 上用 KVM，例外见下一段。
+    macOS（Apple 芯片）上 x86_64 走 TCG，aarch64 走 HVF。Windows 上只有 x86_64，走 WHPX：
+    Windows 宿主上任何客户机都跑不了 aarch64，因为 AnyVM 在 Windows 版 QEMU 里找不到
+    aarch64 的 UEFI 固件。
+  </p>
+  <p lang="en">
+    <strong>On an AMD host under Hyper-V, x86_64 falls back to TCG.</strong>
+    When the Linux host is an AMD CPU that is itself a Hyper-V guest -- WSL2,
+    or a Linux VM on Hyper-V or Azure -- AnyVM runs LiberNT x86_64 under TCG
+    instead of KVM. Hyper-V's nested AMD-V sometimes completes a guest write
+    to CR8 without the VM exit KVM asked for; KVM then writes its stale TPR
+    back, so the IRQL that LiberNT's Debug kernel reads from CR8 no longer
+    matches, and an IRQL assertion bug-checks the guest about 30 seconds into
+    every boot. GitHub's Linux runners are such hosts, and CI confirms the
+    fallback there. An explicit <code>--cpu-type</code> keeps KVM -- worth it
+    only on a host whose KVM has been fixed, or the bug-checks come back.
+  </p>
+  <p lang="zh">
+    <strong>Hyper-V 上的 AMD 宿主，x86_64 改走 TCG。</strong>如果 Linux 宿主是一颗本身跑在
+    Hyper-V 里的 AMD CPU —— WSL2，或者 Hyper-V / Azure 上的 Linux 虚拟机 —— AnyVM 会让
+    LiberNT x86_64 走 TCG 而不是 KVM。Hyper-V 嵌套的 AMD-V 偶尔会在客户机写 CR8 时不产生
+    KVM 要求的 VM exit；KVM 随后把自己过期的 TPR 写回去，于是 LiberNT 的 Debug 内核从 CR8
+    读到的 IRQL 对不上，IRQL 断言会在每次开机约 30 秒时让客户机蓝屏。GitHub 的 Linux runner
+    就是这种宿主，CI 也确认了那里会回退到 TCG。显式写 <code>--cpu-type</code> 会保留 KVM ——
+    只有宿主的 KVM 已经修好时才值得这么做，否则蓝屏照旧。
   </p>
 
   <h2 id="riscos" data-fam="research">RISC OS</h2>
@@ -1107,7 +1252,7 @@
     clients, but no sshd, no telnetd and no ftpd. So riscos-builder supplies
     one -- a small telnet agent written in Python, running on the Python 2.7
     the RISC OS Open image already carries. AnyVM drives the guest over that
-    channel, the same transport it uses for 9front and ReactOS.
+    channel, the same transport it uses for 9front, ReactOS and LiberNT.
     <code>--sync tar</code> streams each shared folder as a ustar archive down
     it: host to guest at boot, guest back to host once your command finishes.
     Every other backend is unavailable -- no sshd means no rsync, sshfs or
@@ -1118,7 +1263,7 @@
     TCP/IP 协议栈和各种客户端，但没有 sshd、没有 telnetd、也没有 ftpd。所以
     riscos-builder 自己补了一个 —— 用 Python 写的小型 telnet agent，跑在 RISC OS Open
     镜像本来就自带的 Python 2.7 上。AnyVM 通过这条通道驱动客户机，用的是和 9front、
-    ReactOS 相同的传输方式。<code>--sync tar</code> 把每个共享目录打成 ustar 包从这条
+    ReactOS、LiberNT 相同的传输方式。<code>--sync tar</code> 把每个共享目录打成 ustar 包从这条
     通道流过去：开机时从宿主推给客户机，命令跑完后再从客户机拉回宿主。其他后端都用不了
     —— 没有 sshd 就没有 rsync、sshfs、scp，也没有 9P 客户端。
   </p>
@@ -1184,7 +1329,8 @@
     0.9.0 kernel has no process-creation syscall at all; spawning lives in
     userspace, so the agent is a <code>no_std</code> binary linked against
     Redox's own runtime rather than its C library. AnyVM drives the guest over
-    that channel, the same transport it uses for 9front, ReactOS and RISC OS.
+    that channel, the same transport it uses for 9front, ReactOS, LiberNT and
+    RISC OS.
     <code>--sync tar</code> streams each shared folder through it as a ustar
     archive: host to guest at boot, guest back to host once your command
     finishes. Guest paths are ordinary Unix paths. No other backend exists
@@ -1195,7 +1341,7 @@
     也没有 telnetd —— 所以 redox-builder 自己烤了一个进去：一个小型 telnet agent。
     它没法写成普通程序，因为 0.9.0 内核根本没有创建进程的系统调用；创建进程这件事在
     用户态完成，于是这个 agent 是链接 Redox 自家运行时（而非 C 库）的 <code>no_std</code>
-    二进制。AnyVM 通过这条通道驱动客户机，用的是和 9front、ReactOS、RISC OS 相同的
+    二进制。AnyVM 通过这条通道驱动客户机，用的是和 9front、ReactOS、LiberNT、RISC OS 相同的
     传输方式。<code>--sync tar</code> 把每个共享目录打成 ustar 包从这条通道流过去：
     开机时从宿主推给客户机，命令跑完后再从客户机拉回宿主。客户机路径就是普通的 Unix
     路径。这里没有别的后端 —— 没有 sshd 就没有 rsync、sshfs、scp，也没有 9P 客户端。

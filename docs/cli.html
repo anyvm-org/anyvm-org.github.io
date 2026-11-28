@@ -107,11 +107,11 @@
       <code>openindiana</code>, <code>tribblix</code>, <code>haiku</code>,
       <code>ubuntu</code>, <code>openeuler</code>, <code>blissos</code>,
       <code>hurd</code>, <code>plan9</code>, <code>reactos</code>,
-      <code>riscos</code>, <code>redox</code>.
+      <code>libernt</code>, <code>riscos</code>, <code>redox</code>.
       <div class="code"><pre><span class="s">$</span> anyvm --os freebsd</pre></div>
     </dd>
     <dd lang="zh">
-      要跑哪个客户机系统。这是唯一必填的选项。可选：<code>freebsd</code>、<code>ghostbsd</code>、<code>openbsd</code>、<code>netbsd</code>、<code>dragonflybsd</code>、<code>midnightbsd</code>、<code>nextbsd</code>、<code>solaris</code>、<code>omnios</code>、<code>openindiana</code>、<code>tribblix</code>、<code>haiku</code>、<code>ubuntu</code>、<code>openeuler</code>、<code>blissos</code>、<code>hurd</code>、<code>plan9</code>、<code>reactos</code>、<code>riscos</code>、<code>redox</code>。
+      要跑哪个客户机系统。这是唯一必填的选项。可选：<code>freebsd</code>、<code>ghostbsd</code>、<code>openbsd</code>、<code>netbsd</code>、<code>dragonflybsd</code>、<code>midnightbsd</code>、<code>nextbsd</code>、<code>solaris</code>、<code>omnios</code>、<code>openindiana</code>、<code>tribblix</code>、<code>haiku</code>、<code>ubuntu</code>、<code>openeuler</code>、<code>blissos</code>、<code>hurd</code>、<code>plan9</code>、<code>reactos</code>、<code>libernt</code>、<code>riscos</code>、<code>redox</code>。
     </dd>
 
     <dt>--release &lt;ver&gt;</dt>
@@ -148,11 +148,13 @@
     <dt>--mem &lt;MB&gt;</dt>
     <dd lang="en">
       Memory in megabytes. Defaults to 4096 when the host has more than 4 GB
-      of RAM, otherwise 2048.
+      of RAM, otherwise 2048. LiberNT x86_64 never gets more than 3072,
+      whatever you pass (<a href="/docs/guests.html#libernt">why</a>).
       <div class="code"><pre><span class="s">$</span> anyvm --os freebsd --mem 8192</pre></div>
     </dd>
     <dd lang="zh">
-      内存大小，单位 MB。宿主内存超过 4 GB 时默认 4096，否则 2048。
+      内存大小，单位 MB。宿主内存超过 4 GB 时默认 4096，否则 2048。LiberNT x86_64
+      无论写多少都最多给 3072（<a href="/docs/guests.html#libernt">原因</a>）。
     </dd>
 
     <dt>--cpu &lt;num&gt;</dt>
@@ -167,11 +169,14 @@
 
     <dt>--cpu-type &lt;type&gt;</dt>
     <dd lang="en">
-      The QEMU CPU model, when the automatic choice is wrong for you.
+      The QEMU CPU model, when the automatic choice is wrong for you. For
+      LiberNT x86_64 on an AMD host under Hyper-V, giving one also keeps KVM
+      instead of the TCG fallback (<a href="/docs/guests.html#libernt">why</a>).
       <div class="code"><pre><span class="s">$</span> anyvm --os openbsd --arch aarch64 --cpu-type cortex-a72</pre></div>
     </dd>
     <dd lang="zh">
-      QEMU 的 CPU 型号，用在自动选的那个不合适的时候。
+      QEMU 的 CPU 型号，用在自动选的那个不合适的时候。对 Hyper-V 上的 AMD 宿主里的
+      LiberNT x86_64，写了它还会保留 KVM，不再回退到 TCG（<a href="/docs/guests.html#libernt">原因</a>）。
     </dd>
   </dl>
 
@@ -337,14 +342,14 @@
       your command finishes: a one-shot copy each way, not a live mount, so
       nothing is pulled back under <code>--detach</code>. It needs no mount
       privileges and works from any host. It is the default and the only
-      backend for ReactOS, RISC OS and Redox OS.
+      backend for ReactOS, LiberNT, RISC OS and Redox OS.
     </dd>
     <dd lang="zh">
       <code>tar</code> 把目录打成 ustar 包，从客户机自己的远程执行通道流过去 ——
       有 sshd 就走 ssh，没有就走客户机的 telnet 服务。开机时宿主推给客户机，命令跑完
       再从客户机拉回来：两个方向都是一次性拷贝，不是实时挂载，所以 <code>--detach</code>
-      下不会回拉。不需要挂载权限，什么宿主都能用。ReactOS、RISC OS 和 Redox OS 都以它
-      为默认值，而且是这三个系统唯一可用的后端。
+      下不会回拉。不需要挂载权限，什么宿主都能用。ReactOS、LiberNT、RISC OS 和 Redox OS
+      都以它为默认值，而且是这四个系统唯一可用的后端。
     </dd>
     <dd lang="en">
       <code>9p</code> is Plan 9's backend and its default there; it needs a
@@ -494,13 +499,13 @@
     <dt>--exec-timeout-sec &lt;n&gt;</dt>
     <dd lang="en">
       Ceiling for one guest command on the telnet-transport guests (Plan 9,
-      ReactOS, RISC OS, Redox). Completion is announced by a marker line, so
+      ReactOS, LiberNT, RISC OS, Redox). Completion is announced by a marker line, so
       AnyVM waits exactly as long as the command actually runs -- this flag
       only bounds a wedged guest. Default 7200. On expiry the command is
       reported as exit 124.
     </dd>
     <dd lang="zh">
-      telnet 传输客户机（Plan 9、ReactOS、RISC OS、Redox）上单条命令的等待上限。命令结束由标记行宣告，AnyVM 会一直等到命令真正跑完 —— 这个上限只是给卡死的客户机兜底。默认 7200 秒，超时按退出码 124 上报。
+      telnet 传输客户机（Plan 9、ReactOS、LiberNT、RISC OS、Redox）上单条命令的等待上限。命令结束由标记行宣告，AnyVM 会一直等到命令真正跑完 —— 这个上限只是给卡死的客户机兜底。默认 7200 秒，超时按退出码 124 上报。
     </dd>
 
     <dt>--enable-pmu</dt>
@@ -598,16 +603,17 @@
       Everything after <code>--</code> is executed inside the guest, and AnyVM
       exits with that command's status. This is the form to use in scripts and
       CI. The telnet-transport guests carry status too: completion is detected
-      by a marker (no fixed read window to outrun), and cmd.exe on ReactOS,
-      ion on Redox and rc on Plan 9 report success or failure as exit 0/1.
-      RISC OS is the exception -- its agent has no status channel, so commands
-      there report completion only.
+      by a marker (no fixed read window to outrun), and cmd.exe on ReactOS and
+      LiberNT, ion on Redox and rc on Plan 9 report success or failure as exit
+      0/1 -- pass or fail, not the command's own number. RISC OS is the
+      exception -- its agent has no status channel, so commands there report
+      completion only. A telnet session that breaks exits 255.
       <div class="code"><pre><span class="s">$</span> anyvm --os freebsd -- uname -a
 <span class="s">$</span> anyvm --os freebsd -- sh -lc "id; uname -a"
 <span class="s">$</span> anyvm --os ubuntu -v "$PWD:/src" -- sh -lc "cd /src &amp;&amp; make test"</pre></div>
     </dd>
     <dd lang="zh">
-      <code>--</code> 后面的一切都在客户机里执行，AnyVM 用那条命令的退出码退出。写脚本和 CI 时就该用这种形式。telnet 传输的客户机同样带状态：命令结束由标记探测（没有会被超出的固定读窗口），ReactOS 的 cmd.exe、Redox 的 ion、Plan 9 的 rc 都以 0/1 上报成败。例外是 RISC OS —— 它的 agent 没有状态通道，那里的命令只上报“跑完了”。
+      <code>--</code> 后面的一切都在客户机里执行，AnyVM 用那条命令的退出码退出。写脚本和 CI 时就该用这种形式。telnet 传输的客户机同样带状态：命令结束由标记探测（没有会被超出的固定读窗口），ReactOS 和 LiberNT 的 cmd.exe、Redox 的 ion、Plan 9 的 rc 都以 0/1 上报成败 —— 只分成败，不是命令自己的退出码。例外是 RISC OS —— 它的 agent 没有状态通道，那里的命令只上报“跑完了”。telnet 会话本身断掉时以 255 退出。
     </dd>
   </dl>
 

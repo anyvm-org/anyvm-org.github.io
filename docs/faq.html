@@ -80,6 +80,7 @@
     <li><a href="#slow"><span lang="en">Everything is slow</span><span lang="zh">整体很慢</span></a></li>
     <li><a href="#whpx"><span lang="en">Windows: QEMU aborts</span><span lang="zh">Windows：QEMU 中止</span></a></li>
     <li><a href="#avx512"><span lang="en">Random guest segfaults</span><span lang="zh">虚拟机随机段错误</span></a></li>
+    <li><a href="#libernt-tcg"><span lang="en">LiberNT skips KVM under Hyper-V</span><span lang="zh">LiberNT 在 Hyper-V 下不用 KVM</span></a></li>
   </ul>
   <h4 lang="en">Runtime</h4><h4 lang="zh">运行时</h4>
   <ul>
@@ -267,6 +268,27 @@
     —— 嵌套的 AMD-V 会破坏虚拟机的 AVX512 状态，导致 Ubuntu 26.04 这类较新的系统随机
     段错误。AnyVM 检测到这种情况会自动从 <code>-cpu host</code> 里去掉 AVX512。裸机
     宿主保留完整特性。需要的话用 <code>--cpu-type</code> 覆盖。</span>
+  </p>
+
+  <h2 id="libernt-tcg" lang="en">LiberNT runs under TCG on an AMD host with KVM</h2>
+  <h2 lang="zh">AMD 宿主有 KVM，LiberNT 却走 TCG</h2>
+  <p>
+    <span lang="en">Expected when the host is an AMD CPU running as a Hyper-V guest -- WSL2,
+    or a Linux VM on Hyper-V or Azure, which includes GitHub's Linux runners.
+    There, nested AMD-V sometimes completes a guest write to CR8 without the VM
+    exit KVM asked for, KVM writes its stale TPR back, and LiberNT's Debug
+    kernel, which keeps its IRQL in CR8, bug-checks on an IRQL assertion about
+    30 seconds into every boot. So AnyVM runs LiberNT x86_64 under TCG on such
+    hosts; it boots, just slower. Bare-metal hosts and Intel hosts keep KVM.
+    An explicit <code>--cpu-type</code> keeps KVM too -- worth it only on a
+    host whose KVM has been fixed, or the bug-checks come back.</span>
+    <span lang="zh">如果宿主是一颗跑在 Hyper-V 里的 AMD CPU —— WSL2，或者 Hyper-V / Azure
+    上的 Linux 虚拟机，GitHub 的 Linux runner 也在其中 —— 这是预期行为。在那里，嵌套的
+    AMD-V 偶尔会在客户机写 CR8 时不产生 KVM 要求的 VM exit，KVM 又把自己过期的 TPR 写回去；
+    而 LiberNT 的 Debug 内核把 IRQL 放在 CR8 里，于是每次开机约 30 秒就因 IRQL 断言蓝屏。
+    所以在这种宿主上 AnyVM 让 LiberNT x86_64 走 TCG：能起来，只是慢一些。裸机宿主和 Intel
+    宿主照常用 KVM。显式写 <code>--cpu-type</code> 也会保留 KVM —— 只有宿主的 KVM 已经修好时
+    才值得这么做，否则蓝屏照旧。</span>
   </p>
 
   <h2 id="nfs111" lang="en">NFS fails on a Linux host: port 111 is already in use</h2>

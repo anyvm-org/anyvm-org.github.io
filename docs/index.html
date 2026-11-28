@@ -385,7 +385,7 @@
         <tr><td><code>nfs</code></td><td><span lang="en">The bundled user-space NFS server (<a href="https://github.com/anyvm-org/nfsd">nfsd</a>). No kernel nfsd, no root, works on Linux, macOS and Windows hosts.</span><span lang="zh">自带的用户态 NFS 服务器（<a href="https://github.com/anyvm-org/nfsd">nfsd</a>）。不用内核 nfsd，不用 root，Linux、macOS、Windows 宿主都能用。</span></td></tr>
         <tr><td><code>sys-nfs</code></td><td><span lang="en">The host's kernel NFS server. Linux host with root only.</span><span lang="zh">宿主的内核 NFS 服务器。只能在有 root 的 Linux 宿主上用。</span></td></tr>
         <tr><td><code>scp</code></td><td><span lang="en">A one-shot copy, for guests where a live mount is a bad idea.</span><span lang="zh">一次性拷贝，给那些不适合做实时挂载的系统用。</span></td></tr>
-        <tr><td><code>tar</code></td><td><span lang="en">A one-shot copy each way, streamed as a ustar archive over the guest's own exec channel (ssh, or telnet where there is no sshd). Needs no mount privileges, works from any host. ReactOS's default and only backend.</span><span lang="zh">两个方向各拷一次，打成 ustar 包走客户机自己的执行通道（有 sshd 走 ssh，没有就走 telnet）。不需要挂载权限，什么宿主都能用。ReactOS 的默认值，也是它唯一能用的后端。</span></td></tr>
+        <tr><td><code>tar</code></td><td><span lang="en">A one-shot copy each way, streamed as a ustar archive over the guest's own exec channel (ssh, or telnet where there is no sshd). Needs no mount privileges, works from any host. The default and only backend for ReactOS and LiberNT.</span><span lang="zh">两个方向各拷一次，打成 ustar 包走客户机自己的执行通道（有 sshd 走 ssh，没有就走 telnet）。不需要挂载权限，什么宿主都能用。ReactOS 和 LiberNT 的默认值，也是它们唯一能用的后端。</span></td></tr>
         <tr><td><code>9p</code></td><td><span lang="en">Plan&nbsp;9 only, and its default there. Mounts the guest's 9P share on the host, so it needs a Linux host.</span><span lang="zh">只用于 Plan&nbsp;9，也是它的默认值。把虚拟机的 9P 共享挂到宿主上，所以需要 Linux 宿主。</span></td></tr>
       </tbody>
     </table>
@@ -587,6 +587,17 @@
   </p>
   <p lang="zh">
     同架构的客户机会自动检测并启用硬件加速 —— KVM、HVF 或 WHPX。其余的都走 TCG。
+  </p>
+  <p lang="en">
+    One exception: on a Linux host that is an AMD CPU running as a Hyper-V
+    guest -- WSL2, or a Linux VM on Hyper-V or Azure -- LiberNT x86_64 runs
+    under TCG even though KVM is there, because nested AMD-V breaks its Debug
+    kernel's IRQL checks. <a href="/docs/guests.html#libernt">Details</a>.
+  </p>
+  <p lang="zh">
+    有一个例外：如果 Linux 宿主是一颗跑在 Hyper-V 里的 AMD CPU —— WSL2，或者
+    Hyper-V / Azure 上的 Linux 虚拟机 —— 即使有 KVM，LiberNT x86_64 也会走 TCG，因为嵌套的
+    AMD-V 会打乱它 Debug 内核的 IRQL 检查。<a href="/docs/guests.html#libernt">详情</a>。
   </p>
 
   <h2 id="cloud" lang="en">Try it without installing anything</h2><h2 lang="zh">什么都不装也能试</h2>

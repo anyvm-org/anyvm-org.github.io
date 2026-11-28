@@ -97,6 +97,19 @@
      remaining gap (tribblix 120 -> ghostbsd 188), 36 and 32 degrees clear of
      each. 9.50:1 on the ink ground. */
   --os-redox:       #2fd694;
+  /* DERIVED -- LiberNT's one brand colour is the blue of its mark,
+     libernt.com/static/branding/libernt-mark.svg fill #0161B6, which is also
+     the site's --link in landing.css (dark theme #6db7ff). Every other value
+     there is a status colour (ok / warn / bad). That blue is hue 208, the
+     band the riscos and redox entries were already kept out of, which now
+     holds alpine 201, blissos 210, almalinux 211, reactos 211, nextbsd 219,
+     openeuler 220 and midnightbsd 233 -- and LiberNT, a ReactOS fork, sits
+     in the matrix row right under reactos, so a lifted #0161B6 would read
+     as the same guest twice. 288 is the middle of the widest gap left on
+     the wheel (hurd 259 -> riscos 316), 29 and 28 degrees clear of each.
+     5.76:1 on the ink ground; the light-page table stripe (72% mixed with
+     #10222c) is 4.88:1 on white. */
+  --os-libernt:     #cf67e9;
 
   /* Page surfaces (light is the default document). */
   --bg:      #ffffff;
@@ -504,24 +517,25 @@ code, kbd, samp, pre { font-family: var(--mono); }
 .hero-names span:nth-child(25) { font-size: 2.25em; opacity: .15; } /* Rocky */
 .hero-names span:nth-child(26) { font-size: 1.90em; opacity: .16; } /* AlmaLinux */
 .hero-names span:nth-child(27) { font-size: 1.85em; opacity: .16; } /* HyprBSD */
+.hero-names span:nth-child(28) { font-size: 2.00em; opacity: .15; } /* LiberNT */
 
 /* Architectures: a second, quieter layer. Held well below the guest sizes so
    the two read as foreground and background of the same field rather than as
    one flat list of words. These indices follow the guest list above -- adding
    a guest shifts every one of them, so renumber the whole block rather than
    appending the new name after the architectures. */
-.hero-names span:nth-child(28) { font-size: 1.35em; opacity: .18; } /* x86_64 */
-.hero-names span:nth-child(29) { font-size: 1.50em; opacity: .17; } /* aarch64 */
-.hero-names span:nth-child(30) { font-size: 1.20em; opacity: .18; } /* riscv64 */
-.hero-names span:nth-child(31) { font-size: 1.10em; opacity: .18; } /* arm64 */
-.hero-names span:nth-child(32) { font-size: 1.40em; opacity: .17; } /* sparc64 */
-.hero-names span:nth-child(33) { font-size: 1.00em; opacity: .18; } /* s390x */
-.hero-names span:nth-child(34) { font-size: 1.25em; opacity: .18; } /* loongarch64 */
-.hero-names span:nth-child(35) { font-size: 1.15em; opacity: .18; } /* ppc64le */
-.hero-names span:nth-child(36) { font-size: 1.05em; opacity: .18; } /* amd64 */
-.hero-names span:nth-child(37) { font-size: 1.30em; opacity: .17; } /* powerpc64 */
-.hero-names span:nth-child(38) { font-size: 0.95em; opacity: .18; } /* i386 */
-.hero-names span:nth-child(39) { font-size: 1.05em; opacity: .18; } /* armv7 */
+.hero-names span:nth-child(29) { font-size: 1.35em; opacity: .18; } /* x86_64 */
+.hero-names span:nth-child(30) { font-size: 1.50em; opacity: .17; } /* aarch64 */
+.hero-names span:nth-child(31) { font-size: 1.20em; opacity: .18; } /* riscv64 */
+.hero-names span:nth-child(32) { font-size: 1.10em; opacity: .18; } /* arm64 */
+.hero-names span:nth-child(33) { font-size: 1.40em; opacity: .17; } /* sparc64 */
+.hero-names span:nth-child(34) { font-size: 1.00em; opacity: .18; } /* s390x */
+.hero-names span:nth-child(35) { font-size: 1.25em; opacity: .18; } /* loongarch64 */
+.hero-names span:nth-child(36) { font-size: 1.15em; opacity: .18; } /* ppc64le */
+.hero-names span:nth-child(37) { font-size: 1.05em; opacity: .18; } /* amd64 */
+.hero-names span:nth-child(38) { font-size: 1.30em; opacity: .17; } /* powerpc64 */
+.hero-names span:nth-child(39) { font-size: 0.95em; opacity: .18; } /* i386 */
+.hero-names span:nth-child(40) { font-size: 1.05em; opacity: .18; } /* armv7 */
 
 @media (max-width: 1000px) { .hero-names { font-size: 0.8rem; } }
 @media (max-width: 640px)  { .hero-names { font-size: 0.6rem; } }
@@ -747,6 +761,7 @@ code, kbd, samp, pre { font-family: var(--mono); }
 [data-os="hurd"]        { --os-color: var(--os-hurd); }
 [data-os="plan9"]       { --os-color: var(--os-plan9); }
 [data-os="reactos"]     { --os-color: var(--os-reactos); }
+[data-os="libernt"]     { --os-color: var(--os-libernt); }
 [data-os="riscos"]      { --os-color: var(--os-riscos); }
 [data-os="redox"]       { --os-color: var(--os-redox); }
 
