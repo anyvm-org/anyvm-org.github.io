@@ -78,6 +78,7 @@
     <li><a href="#display"><span lang="en">Console and display</span><span lang="zh">控制台和显示</span></a></li>
     <li><a href="#boot"><span lang="en">Boot and platform</span><span lang="zh">启动和平台</span></a></li>
     <li><a href="#exec"><span lang="en">Running a command</span><span lang="zh">直接跑命令</span></a></li>
+    <li><a href="#headless"><span lang="en">Headless and service use</span><span lang="zh">无头和服务化运行</span></a></li>
   </ul>
 </aside>
 
@@ -253,10 +254,12 @@
     <dd lang="en">
       Host port forwarded to the guest's SSH. Auto-picked from the free ports
       if omitted. <code>--sshport</code> is accepted as an alias.
+      <code>off</code> removes the control channel altogether; see
+      <a href="#headless">Headless and service use</a>.
       <div class="code"><pre><span class="s">$</span> anyvm --os freebsd --ssh-port 10022</pre></div>
     </dd>
     <dd lang="zh">
-      转发到客户机 SSH 的宿主端口。不写就从空闲端口里自动挑一个。<code>--sshport</code> 是它的别名。
+      转发到客户机 SSH 的宿主端口。不写就从空闲端口里自动挑一个。<code>--sshport</code> 是它的别名。<code>off</code> 表示完全不要控制通道，见<a href="#headless">无头和服务化运行</a>。
     </dd>
 
     <dt>--ssh-name &lt;name&gt;</dt>
@@ -397,10 +400,11 @@
     <dt>--serial &lt;port&gt;</dt>
     <dd lang="en">
       Expose the guest serial console on a host TCP port. Auto-selected from
-      7000 upward if omitted.
+      7000 upward if omitted. <code>off</code> writes it to a file only; see
+      <a href="#headless">Headless and service use</a>.
     </dd>
     <dd lang="zh">
-      把客户机的串口控制台开到宿主的某个 TCP 端口上。不写就从 7000 往上自动选。
+      把客户机的串口控制台开到宿主的某个 TCP 端口上。不写就从 7000 往上自动选。<code>off</code> 表示只写到文件，见<a href="#headless">无头和服务化运行</a>。
     </dd>
 
     <dt>--vnc &lt;display&gt;</dt>
@@ -437,9 +441,13 @@
     </dd>
 
     <dt>--mon &lt;port&gt;</dt>
-    <dd lang="en">Expose the QEMU monitor over telnet on localhost.</dd>
+    <dd lang="en">
+      Expose the QEMU monitor over telnet on localhost. <code>off</code> and
+      <code>unix:&lt;path&gt;</code> are described under
+      <a href="#headless">Headless and service use</a>.
+    </dd>
     <dd lang="zh">
-      在 localhost 上通过 telnet 暴露 QEMU monitor。
+      在 localhost 上通过 telnet 暴露 QEMU monitor。<code>off</code> 和 <code>unix:&lt;path&gt;</code> 的用法见<a href="#headless">无头和服务化运行</a>。
     </dd>
 
     <dt>--debug</dt>
@@ -617,6 +625,191 @@
     </dd>
     <dd lang="zh">
       <code>--</code> 后面的一切都在客户机里执行，AnyVM 用那条命令的退出码退出。写脚本和 CI 时就该用这种形式。telnet 传输的客户机同样带状态：命令结束由标记探测（没有会被超出的固定读窗口），ReactOS 和 LiberNT 的 cmd.exe、Redox 的 ion、Plan 9 的 rc 都以 0/1 上报成败 —— 只分成败，不是命令自己的退出码。例外是 RISC OS —— 它的 agent 没有状态通道，那里的命令只上报“跑完了”。telnet 会话本身断掉时以 255 退出。
+    </dd>
+  </dl>
+
+  <h2 id="headless" lang="en">Headless and service use</h2><h2 lang="zh">无头和服务化运行</h2>
+
+  <p lang="en">
+    These options let a service manager (systemd, balena, a container
+    supervisor) run AnyVM with no listener it did not ask for, no download,
+    and a predictable shutdown. Each one is independent, and none changes
+    anything unless you pass it. Add <code>--vnc off</code> to drop the VNC
+    server and its web console as well.
+  </p>
+  <p lang="zh">
+    这些选项让服务管理器（systemd、balena、容器 supervisor）运行 AnyVM 时，没有它没要求的监听端口，不下载任何东西，关机过程可预期。每个选项各自独立，不传就什么都不改变。再加 <code>--vnc off</code> 可以连 VNC 服务和网页控制台一起去掉。
+  </p>
+  <div class="code"><pre><span class="s">$</span> anyvm --os alpine --qcow2 /data/alpine.qcow2 --qcow2-sha256 &lt;hex&gt; \
+    --require-accel --loopback-only --ssh-port off --serial off --vnc off \
+    --mon unix:/run/vm/hmp.sock --qmp /run/vm/qmp.sock --seed /data/seed.iso \
+    -p 8080:80 --supervise --shutdown-timeout-sec 60 --status-file /run/vm/status.json</pre></div>
+
+  <dl class="dl">
+    <dt>--qcow2-sha256 &lt;hex&gt;, --qcow2-sha512 &lt;hex&gt;, --qcow2-size &lt;bytes&gt;</dt>
+    <dd lang="en">
+      Verify the <code>--qcow2</code> image before anything else runs; a
+      mismatch stops AnyVM with an error. They require <code>--qcow2</code>.
+      The check reads the file by its path and QEMU opens that path again
+      later, so keep the image where nothing can replace it in between.
+    </dd>
+    <dd lang="zh">
+      在做任何别的事之前先校验 <code>--qcow2</code> 镜像；不匹配就报错退出。必须和 <code>--qcow2</code> 一起用。校验按路径读文件，QEMU 之后会按同一路径重新打开，所以镜像要放在中间不会被人替换的地方。
+    </dd>
+
+    <dt>--ssh-port off</dt>
+    <dd lang="en">
+      No control channel. AnyVM adds no SSH forward, downloads no host or
+      private key, writes nothing under <code>~/.ssh</code>, does not wait for
+      the guest to boot, and syncs no folders. It returns once QEMU has started,
+      or stays to supervise it with <code>--supervise</code>. It conflicts with
+      <code>-v</code>, <code>-- &lt;cmd&gt;</code>, <code>--sync</code> (other
+      than <code>no</code>), <code>--sync-time</code> (other than
+      <code>off</code>), <code>--accept-vm-ssh</code>,
+      <code>--ssh-name</code>, <code>--host-ssh-port</code> and
+      <code>--attach</code>.
+    </dd>
+    <dd lang="zh">
+      不要控制通道。AnyVM 不加 SSH 转发，不下载 host key 或私钥，不往 <code>~/.ssh</code> 写任何东西，不等客户机启动，也不同步目录。QEMU 一启动就返回；加了 <code>--supervise</code> 则留下来看管它。它和 <code>-v</code>、<wbr><code>-- &lt;cmd&gt;</code>、<wbr><code>--sync</code>（<code>no</code> 除外）、<wbr><code>--sync-time</code>（<code>off</code> 除外）、<wbr><code>--accept-vm-ssh</code>、<wbr><code>--ssh-name</code>、<wbr><code>--host-ssh-port</code>、<wbr><code>--attach</code> 冲突。
+    </dd>
+
+    <dt>--serial off</dt>
+    <dd lang="en">
+      No TCP serial listener. The serial console is written to
+      <code>&lt;vm&gt;.serial.log</code> in the VM's data directory instead.
+      It conflicts with <code>--vnc console</code> and <code>--console</code>.
+    </dd>
+    <dd lang="zh">
+      不开 TCP 串口监听，串口控制台改为写到 VM 数据目录里的 <code>&lt;vm&gt;.serial.log</code>。它和 <code>--vnc console</code>、<wbr><code>--console</code> 冲突。
+    </dd>
+
+    <dt>--mon off, --mon unix:&lt;path&gt;</dt>
+    <dd lang="en">
+      <code>off</code> removes the HMP monitor (<code>-monitor none</code>);
+      <code>unix:&lt;path&gt;</code> puts it on a Unix socket instead of a TCP
+      port; Unix sockets are not available on Windows.
+    </dd>
+    <dd lang="zh">
+      <code>off</code> 去掉 HMP monitor（<code>-monitor none</code>）；<code>unix:&lt;path&gt;</code> 把它放到 Unix socket 上，而不是 TCP 端口；Windows 上没有 Unix socket。
+    </dd>
+
+    <dt>--qmp &lt;path&gt;</dt>
+    <dd lang="en">
+      QMP on a Unix socket, for the caller: AnyVM never connects to it. This
+      socket and a <code>--mon unix:</code> socket are both created under
+      umask <code>077</code>, so only the owner can connect. The parent
+      directory must exist. A stale socket left at the path is replaced; one
+      that a running process still answers on is an error. Not available on
+      Windows.
+    </dd>
+    <dd lang="zh">
+      在 Unix socket 上开 QMP，给调用方用：AnyVM 自己从不连接它。它和 <code>--mon unix:</code> 的 socket 都在 umask <code>077</code> 下创建，所以只有属主能连接；父目录必须已存在。路径上残留的旧 socket 会被替换；如果还有进程在上面应答，则报错。Windows 上不可用。
+    </dd>
+
+    <dt>--loopback-only</dt>
+    <dd lang="en">
+      Bind every host listener -- port forwards, SSH and the VNC web console --
+      to <code>127.0.0.1</code> only. By default AnyVM also listens on the
+      host's private LAN addresses. It also keeps the automatic remote VNC
+      tunnel (the default on a host without a browser) off. It conflicts with
+      <code>--public</code>, <code>--public-vnc</code>,
+      <code>--public-ssh</code> and <code>--remote-vnc</code>.
+    </dd>
+    <dd lang="zh">
+      所有宿主监听（端口转发、SSH、VNC 网页控制台）只绑 <code>127.0.0.1</code>。默认情况下 AnyVM 还会监听宿主的内网地址。它还会关掉自动的远程 VNC 隧道（没有浏览器的宿主上默认会开）。它和 <code>--public</code>、<wbr><code>--public-vnc</code>、<wbr><code>--public-ssh</code>、<wbr><code>--remote-vnc</code> 冲突。
+    </dd>
+
+    <dt>--require-accel</dt>
+    <dd lang="en">
+      Refuse to run under TCG. AnyVM exits with an error when no hardware
+      accelerator (KVM, HVF, WHPX) is usable or when the guest always runs
+      under TCG (riscv64, sparc64, armv7, loongarch64, or a guest this host
+      can only emulate, such as aarch64 on x86_64), and it does not retry under TCG
+      when WHPX fails. It conflicts with <code>--tcg</code>.
+    </dd>
+    <dd lang="zh">
+      拒绝在 TCG 下运行。没有可用的硬件加速（KVM、HVF、WHPX），或者客户机总是跑在 TCG 下（riscv64、sparc64、armv7、loongarch64，或者这台宿主只能模拟的客户机，比如 x86_64 上的 aarch64）时，AnyVM 报错退出；WHPX 失败时也不再退回 TCG 重试。它和 <code>--tcg</code> 冲突。
+    </dd>
+
+    <dt>--seed &lt;file&gt;</dt>
+    <dd lang="en">
+      Attach a file as a read-only raw disk on the same bus as the root disk --
+      typically a cloud-init NoCloud seed ISO labelled <code>cidata</code> that
+      holds <code>user-data</code> and <code>meta-data</code>. The guest has to
+      look for it itself; images that run cloud-init do. Nothing from the host
+      environment is passed in. Not supported for RISC OS (armv7).
+      <div class="code"><pre><span class="s">$</span> xorriso -as mkisofs -o seed.iso -V cidata -J -r seed/
+<span class="s">$</span> anyvm --os alpine --seed seed.iso</pre></div>
+    </dd>
+    <dd lang="zh">
+      把一个文件作为只读 raw 磁盘挂到和根盘相同的总线上，通常是卷标为 <code>cidata</code>、内含 <code>user-data</code> 和 <code>meta-data</code> 的 cloud-init NoCloud 种子 ISO。要客户机自己去读它，跑 cloud-init 的镜像会读。宿主的环境变量不会传进去。RISC OS（armv7）不支持。
+    </dd>
+
+    <dt>--supervise</dt>
+    <dd lang="en">
+      Stay in the foreground for the VM's whole life. On SIGTERM, SIGINT or
+      SIGHUP, AnyVM sends an ACPI power-off through the QEMU monitor, waits for
+      the guest to shut down, and kills QEMU if it has not exited in time. A
+      second signal kills it at once, and so does a guest that boots with ACPI
+      off. QEMU runs in its own process group, so a terminal's Ctrl-C reaches
+      AnyVM first; QEMU's output goes to <code>&lt;vm&gt;.qemu.log</code>.
+      Exit status: <code>0</code> when the guest powered off cleanly,
+      <code>124</code> when QEMU had to be killed, and QEMU's own exit code when
+      it stopped by itself once the guest was up; a failure before that, QEMU
+      exiting during boot included, exits <code>1</code>. It conflicts with <code>--detach</code>, <code>--console</code>,
+      <code>-- &lt;cmd&gt;</code>, <code>--attach</code> and
+      <code>--mon off</code>.
+    </dd>
+    <dd lang="zh">
+      整个 VM 生命周期都留在前台。收到 SIGTERM、SIGINT 或 SIGHUP 时，AnyVM 通过 QEMU monitor 发 ACPI 关机，等客户机自己关掉，到时还没退出就杀掉 QEMU。再来一个信号会立刻杀掉；以 ACPI 关闭方式启动的客户机也是立刻杀。QEMU 跑在自己的进程组里，所以终端上的 Ctrl-C 先到 AnyVM；QEMU 的输出写到 <code>&lt;vm&gt;.qemu.log</code>。退出码：客户机正常关机为 <code>0</code>，不得不杀掉 QEMU 时为 <code>124</code>，客户机起来以后 QEMU 自己退出则是 QEMU 的退出码；在这之前失败（包括 QEMU 在启动期间退出）为 <code>1</code>。它和 <code>--detach</code>、<wbr><code>--console</code>、<wbr><code>-- &lt;cmd&gt;</code>、<wbr><code>--attach</code>、<wbr><code>--mon off</code> 冲突。
+    </dd>
+
+    <dt>--shutdown-timeout-sec &lt;n&gt;</dt>
+    <dd lang="en">
+      With <code>--supervise</code>: seconds to wait for the ACPI shutdown
+      before killing QEMU. Default <code>90</code>.
+    </dd>
+    <dd lang="zh">
+      配合 <code>--supervise</code>：等 ACPI 关机多少秒，超时就杀掉 QEMU。默认 <code>90</code>。
+    </dd>
+
+    <dt>--status-file &lt;path&gt;</dt>
+    <dd lang="en">
+      Write the VM's lifecycle to this file as JSON, replaced atomically on
+      every change. <code>state</code> moves through <code>starting</code>,
+      <code>booting</code>, <code>running</code>, <code>stopping</code> and
+      <code>stopped</code> (or <code>failed</code>); <code>stop_reason</code> is
+      <code>clean</code>, <code>forced</code>, <code>qemu-exit</code> or
+      <code>error</code>; <code>accel</code> is the accelerator actually in
+      use, <code>tcg</code> included. The other fields are <code>schema</code>
+      (<code>1</code>), <code>anyvm_pid</code>, <code>qemu_pid</code>,
+      <code>os</code>, <code>release</code>, <code>arch</code>,
+      <code>ssh_port</code>, <code>serial_tcp</code>, <code>serial_log</code>,
+      <code>monitor</code>, <code>qmp</code>, <code>forwards</code>,
+      <code>supervised</code>, <code>exit_code</code> and <code>updated</code>
+      (UTC). The first record is written as soon as the arguments are checked,
+      so a stale record from an earlier run never survives a failed start; a
+      failed run ends with <code>failed</code>. Only <code>--supervise</code>
+      keeps the file current until the VM stops; without it the last write is
+      the one made before AnyVM exits. It conflicts with
+      <code>--attach</code>, which starts no VM of its own.
+    </dd>
+    <dd lang="zh">
+      把 VM 的生命周期以 JSON 写到这个文件，每次变化都原子替换。<code>state</code> 依次经过 <code>starting</code>、<wbr><code>booting</code>、<wbr><code>running</code>、<wbr><code>stopping</code>、<wbr><code>stopped</code>（或 <code>failed</code>）；<code>stop_reason</code> 是 <code>clean</code>、<wbr><code>forced</code>、<wbr><code>qemu-exit</code> 或 <code>error</code>；<code>accel</code> 是实际使用的加速方式，包括 <code>tcg</code>。其余字段是 <code>schema</code>（<code>1</code>）、<wbr><code>anyvm_pid</code>、<wbr><code>qemu_pid</code>、<wbr><code>os</code>、<wbr><code>release</code>、<wbr><code>arch</code>、<wbr><code>ssh_port</code>、<wbr><code>serial_tcp</code>、<wbr><code>serial_log</code>、<wbr><code>monitor</code>、<wbr><code>qmp</code>、<wbr><code>forwards</code>、<wbr><code>supervised</code>、<wbr><code>exit_code</code> 和 <code>updated</code>（UTC）。参数检查一通过就写第一条记录，所以启动失败时不会留下上一次运行的旧记录；失败的运行以 <code>failed</code> 结束。只有 <code>--supervise</code> 会让这个文件一直更新到 VM 停止；不加时，最后一次写入就是 AnyVM 退出前那一次。它和 <code>--attach</code> 冲突，<code>--attach</code> 不启动自己的 VM。
+    </dd>
+
+    <dt>--dry-run</dt>
+    <dd lang="en">
+      Print the QEMU command line as JSON, <code>{"qemu": [...]}</code>, on the
+      last line of standard output, and exit without starting the VM (it may
+      still run <code>qemu-system-* --version</code> probes). It uses
+      only local files -- the <code>--qcow2</code> image, or one already
+      extracted under <code>--data-dir</code> or <code>--cache-dir</code> --
+      creates no files and downloads nothing.
+      <div class="code"><pre><span class="s">$</span> anyvm --os alpine --qcow2 /data/alpine.qcow2 --dry-run</pre></div>
+    </dd>
+    <dd lang="zh">
+      把 QEMU 命令行以 JSON 形式 <code>{"qemu": [...]}</code> 打印在标准输出的最后一行，然后退出，不启动 VM（可能仍会运行 <code>qemu-system-* --version</code> 探测）。它只用本地文件（<code>--qcow2</code> 镜像，或者 <code>--data-dir</code>、<wbr><code>--cache-dir</code> 里已经解压好的镜像），不创建任何文件，也不下载任何东西。
     </dd>
   </dl>
 
