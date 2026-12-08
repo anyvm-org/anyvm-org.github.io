@@ -136,7 +136,7 @@
 
   <h2 id="freebsd" data-fam="bsd">FreeBSD</h2>
   <p class="meta">
-    <span>x86_64 &middot; aarch64 &middot; riscv64 &middot; powerpc64</span>
+    <span>x86_64 &middot; aarch64 &middot; riscv64 &middot; powerpc64 &middot; ppc64le</span>
     <span><a href="https://github.com/anyvm-org/freebsd-builder">freebsd-builder</a></span>
   </p>
   <p lang="en">
@@ -200,6 +200,21 @@
     <code>-cpu rv64,sstc=off</code> 启动：开着 Sstc 定时器扩展时，QEMU 10.2.1
     会让它们在最后一个 PCI 设备挂载完之后就卡住。QEMU 8.2 以及 FreeBSD 14.4
     和之后的版本开着它都没问题，所以保持不变。
+  </p>
+  <p lang="en">
+    Little-endian images (<code>--arch ppc64le</code>) exist for 14.5 and 15.1
+    only, next to the big-endian <code>powerpc64</code> ones. SLOF, the
+    pseries firmware in QEMU before 11.1, corrupts the start of the
+    powerpc64le loader of every earlier release; 14.5 and 15.1 pad the loader
+    against it. Like powerpc64 they carry the base system only, so they sync
+    with <code>nfs</code>, <code>scp</code> and <code>tar</code>.
+  </p>
+  <p lang="zh">
+    小端镜像（<code>--arch ppc64le</code>）只有 14.5 和 15.1 两个版本，和大端的
+    <code>powerpc64</code> 镜像并存。QEMU 11.1 之前自带的 pseries 固件 SLOF
+    会破坏更早版本 powerpc64le 引导程序的开头，14.5 和 15.1 的引导程序做了填充来避开它。
+    和 powerpc64 一样，它们只有基本系统，同步方式只有 <code>nfs</code>、<code>scp</code>
+    和 <code>tar</code>。
   </p>
 
   <h2 id="hardenedbsd" data-fam="bsd">HardenedBSD</h2>
