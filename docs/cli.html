@@ -137,12 +137,13 @@
       Guest CPU architecture: <code>x86_64</code>, <code>aarch64</code>,
       <code>riscv64</code>, <code>s390x</code>, <code>powerpc64</code>,
       <code>ppc64le</code>, <code>sparc64</code>, <code>loongarch64</code>,
-      <code>i386</code>. Availability varies per guest -- see
+      <code>i386</code>, <code>powerpc</code>, <code>alpha</code>.
+      Availability varies per guest -- see
       <a href="/docs/guests.html">guest notes</a>.
       <div class="code"><pre><span class="s">$</span> anyvm --os netbsd --release 11.0 --arch sparc64</pre></div>
     </dd>
     <dd lang="zh">
-      客户机 CPU 架构：<code>x86_64</code>、<code>aarch64</code>、<code>riscv64</code>、<code>s390x</code>、<code>powerpc64</code>、<code>ppc64le</code>、<code>sparc64</code>、<code>loongarch64</code>、<code>i386</code>。每个系统支持哪些不一样，见<a href="/docs/guests.html">系统说明</a>。
+      客户机 CPU 架构：<code>x86_64</code>、<code>aarch64</code>、<code>riscv64</code>、<code>s390x</code>、<code>powerpc64</code>、<code>ppc64le</code>、<code>sparc64</code>、<code>loongarch64</code>、<code>i386</code>、<code>powerpc</code>、<code>alpha</code>。每个系统支持哪些不一样，见<a href="/docs/guests.html">系统说明</a>。
     </dd>
   </dl>
 
@@ -723,12 +724,12 @@
     <dd lang="en">
       Refuse to run under TCG. AnyVM exits with an error when no hardware
       accelerator (KVM, HVF, WHPX) is usable or when the guest always runs
-      under TCG (riscv64, sparc64, armv7, loongarch64, or a guest this host
+      under TCG (riscv64, sparc64, armv7, loongarch64, powerpc, alpha, or a guest this host
       can only emulate, such as aarch64 on x86_64), and it does not retry under TCG
       when WHPX fails. It conflicts with <code>--tcg</code>.
     </dd>
     <dd lang="zh">
-      拒绝在 TCG 下运行。没有可用的硬件加速（KVM、HVF、WHPX），或者客户机总是跑在 TCG 下（riscv64、sparc64、armv7、loongarch64，或者这台宿主只能模拟的客户机，比如 x86_64 上的 aarch64）时，AnyVM 报错退出；WHPX 失败时也不再退回 TCG 重试。它和 <code>--tcg</code> 冲突。
+      拒绝在 TCG 下运行。没有可用的硬件加速（KVM、HVF、WHPX），或者客户机总是跑在 TCG 下（riscv64、sparc64、armv7、loongarch64、powerpc、alpha，或者这台宿主只能模拟的客户机，比如 x86_64 上的 aarch64）时，AnyVM 报错退出；WHPX 失败时也不再退回 TCG 重试。它和 <code>--tcg</code> 冲突。
     </dd>
 
     <dt>--seed &lt;file&gt;</dt>

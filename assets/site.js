@@ -160,7 +160,7 @@
   // the background field, not in a headline that states what is supported.
   var ARCHES = [
     "aarch64", "x86_64", "riscv64", "sparc64", "i386", "s390x", "powerpc64",
-    "loongarch64", "armv7"
+    "loongarch64", "armv7", "powerpc", "alpha"
   ];
   var HOSTS = ["Linux", "macOS", "Windows", "WSL2"];
   // The hardware accelerators AnyVM picks up on its own, one per host family.

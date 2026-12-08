@@ -542,6 +542,8 @@ code, kbd, samp, pre { font-family: var(--mono); }
 .hero-names span:nth-child(38) { font-size: 1.30em; opacity: .17; } /* powerpc64 */
 .hero-names span:nth-child(39) { font-size: 0.95em; opacity: .18; } /* i386 */
 .hero-names span:nth-child(40) { font-size: 1.05em; opacity: .18; } /* armv7 */
+.hero-names span:nth-child(41) { font-size: 1.20em; opacity: .18; } /* powerpc */
+.hero-names span:nth-child(42) { font-size: 1.00em; opacity: .18; } /* alpha */
 
 @media (max-width: 1000px) { .hero-names { font-size: 0.8rem; } }
 @media (max-width: 640px)  { .hero-names { font-size: 0.6rem; } }

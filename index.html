@@ -116,6 +116,8 @@
     <span>powerpc64</span>
     <span>i386</span>
     <span>armv7</span>
+    <span>powerpc</span>
+    <span>alpha</span>
   </div>
 
   <div class="hero-in">
@@ -187,7 +189,7 @@
     <figure class="cov">
       <figcaption class="cov-title">
         <span lang="en">Verified coverage</span><span lang="zh">已验证覆盖</span>
-        <span lang="en">57 combinations</span><span lang="zh">57 种组合</span>
+        <span lang="en">58 combinations</span><span lang="zh">58 种组合</span>
       </figcaption>
 
       <div class="cov-grid">
@@ -216,9 +218,12 @@
           <span class="cov-os">OpenBSD</span>
           <span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell"></span><span class="cov-cell on"></span><span class="cov-cell"></span><span class="cov-cell"></span>
         </div>
+        <!-- NetBSD's powerpc64 cell is 32-bit powerpc (macppc), folded into
+             its family's column like RISC OS below. Its alpha image has no
+             column at all; the legend under the table says so. -->
         <div class="cov-band" data-os="netbsd">
           <span class="cov-os">NetBSD</span>
-          <span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell"></span><span class="cov-cell on"></span><span class="cov-cell"></span><span class="cov-cell"></span>
+          <span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell on"></span><span class="cov-cell"></span><span class="cov-cell"></span>
         </div>
         <div class="cov-band" data-os="dragonfly">
           <span class="cov-os">DragonFlyBSD</span>
@@ -621,11 +626,11 @@
             <td class="mark"><span class="mk mk-off" title="Not available"></span></td>
           </tr>
           <tr data-os="netbsd">
-            <th scope="row" class="row-os"><a href="/docs/guests.html#netbsd">NetBSD</a><span class="sub"><a href="https://github.com/anyvm-org/netbsd-builder">netbsd-builder</a></span></th>
+            <th scope="row" class="row-os"><a href="/docs/guests.html#netbsd">NetBSD</a><span class="sub">+ alpha &middot; <a href="https://github.com/anyvm-org/netbsd-builder">netbsd-builder</a></span></th>
             <td class="mark"><span class="mk mk-on" title="Supported"></span></td>
             <td class="mark"><span class="mk mk-on" title="Supported"></span></td>
             <td class="mark"><span class="mk mk-on" title="Supported"></span></td>
-            <td class="mark"><span class="mk mk-off" title="Not available"></span></td>
+            <td class="mark"><span class="mk mk-on" title="Supported -- 32-bit powerpc (macppc) only"></span></td>
             <td class="mark"><span class="mk mk-on" title="Supported"></span></td>
             <td class="mark"><span class="mk mk-off" title="Not available"></span></td>
             <td class="mark"><span class="mk mk-off" title="Not available"></span></td>
@@ -873,8 +878,11 @@
       runs every guest architecture above. Each column also covers its 32-bit
       sibling, because both run on the same QEMU package: <code>x86_64</code>
       includes <code>i386</code> -- ReactOS has only that one, GNU Hurd has
-      both -- and <code>aarch64</code> includes <code>armv7</code>, which is
-      RISC OS, a 32-bit ARM system with no 64-bit port.
+      both -- <code>aarch64</code> includes <code>armv7</code>, which is
+      RISC OS, a 32-bit ARM system with no 64-bit port, and
+      <code>powerpc64</code> includes 32-bit <code>powerpc</code>, which is
+      NetBSD/macppc. One image sits outside the matrix: NetBSD also runs on
+      <code>alpha</code>, an architecture no other guest has.
       <a href="/docs/guests.html">Per-guest notes</a> and the
       <a href="/docs/#hosts">host matrix</a> live in the docs.
     </p>
@@ -883,7 +891,9 @@
       架构。每一列也都包含它对应的 32 位架构，因为两者用的是同一个 QEMU 包：
       <code>x86_64</code> 含 <code>i386</code> —— ReactOS 只有 32 位，GNU Hurd
       两种都有 —— <code>aarch64</code> 含 <code>armv7</code>，也就是 RISC OS，
-      它是纯 32 位 ARM 系统，没有 64 位移植。
+      它是纯 32 位 ARM 系统，没有 64 位移植；<code>powerpc64</code> 含 32 位的
+      <code>powerpc</code>，也就是 NetBSD/macppc。还有一个镜像不在矩阵里：NetBSD
+      也能跑在 <code>alpha</code> 上，别的客户机都没有这个架构。
       <a href="/docs/guests.html">每个系统的说明</a>和
       <a href="/docs/#hosts">宿主对照表</a>都在文档里。
     </p>

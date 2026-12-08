@@ -337,10 +337,34 @@
 
   <h2 id="netbsd" data-fam="bsd">NetBSD</h2>
   <p class="meta">
-    <span>x86_64 &middot; aarch64 &middot; riscv64 &middot; sparc64</span>
+    <span>x86_64 &middot; aarch64 &middot; riscv64 &middot; sparc64 &middot; powerpc &middot; alpha</span>
     <span><a href="https://github.com/anyvm-org/netbsd-builder">netbsd-builder</a></span>
   </p>
   <ul>
+    <li>
+      <span lang="en"><strong>32-bit <code>powerpc</code> and <code>alpha</code>:
+      <code>powerpc</code> on 11.0 and 11.1, <code>alpha</code> on 11.1 only,
+      TCG only, console only.</strong> <code>powerpc</code> is
+      NetBSD/macppc on QEMU's <code>mac99</code> machine, with one CPU and at
+      most 256 MB of memory -- above that the kernel panics inside the
+      firmware. It boots on the OpenBIOS from QEMU 11.1, which AnyVM
+      downloads from the image's own builder release, because the one older
+      QEMU bundles cannot find the root disk. <code>alpha</code> runs on
+      QEMU's <code>clipper</code> machine, also with one CPU: with more, its
+      sshd intermittently fails to start. clipper has no
+      SRM console to boot the disk from, so AnyVM loads the kernel directly,
+      also from the builder release. Both are verified on Linux x86_64 hosts
+      with every sync method.</span>
+      <span lang="zh"><strong>32 位 <code>powerpc</code> 和 <code>alpha</code>：
+      <code>powerpc</code> 有 11.0 和 11.1，<code>alpha</code> 只有 11.1，只走 TCG，只有控制台。</strong><code>powerpc</code> 是跑在 QEMU
+      <code>mac99</code> 机型上的 NetBSD/macppc，只有一个 CPU，内存最多 256 MB ——
+      再多内核就会在固件里 panic。它用 QEMU 11.1 的 OpenBIOS 启动，AnyVM 从镜像自己的
+      builder release 下载这个固件，因为旧版 QEMU 自带的那个找不到根磁盘。
+      <code>alpha</code> 跑在 QEMU 的 <code>clipper</code> 机型上，同样只有一个 CPU：
+      CPU 一多，它的 sshd 会时不时启动失败。
+      clipper 没有能从磁盘启动的 SRM 控制台，所以 AnyVM 直接加载内核，内核同样来自
+      builder release。两者都在 Linux x86_64 宿主上验证过全部同步方式。</span>
+    </li>
     <li>
       <span lang="en"><strong>sparc64 syncs with <code>scp</code>, not <code>rsync</code>.</strong>
       The QEMU sun4u machine boots only off the CMD646 PCI IDE controller,
