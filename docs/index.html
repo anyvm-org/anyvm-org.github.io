@@ -555,7 +555,7 @@
   </div>
 
   <p lang="en">
-    i386 guests -- ReactOS, and Hurd's 32-bit image -- follow the
+    i386 guests -- ReactOS and the 32-bit images of Hurd and NetBSD -- follow the
     <code>x86_64</code> column: they run <code>qemu-system-i386</code>, which
     ships in the same QEMU package as the 64-bit emulator, so any host that
     runs x86_64 guests runs those too. On Windows AnyVM launches them on
@@ -576,22 +576,23 @@
     构建，所以目前 RISC OS 只能在 Linux 上跑。
   </p>
   <p lang="zh">
-    i386 客户机 —— ReactOS 和 Hurd 的 32 位镜像 —— 跟着 <code>x86_64</code>
-    那一列走：它们跑的是 <code>qemu-system-i386</code>，和 64 位模拟器在同一个 QEMU
-    包里，所以能跑 x86_64 客户机的宿主都能跑它们。在 Windows 上 AnyVM 会改用
+    i386 客户机 —— ReactOS 以及 Hurd 和 NetBSD 的 32 位镜像 —— 跟着
+    <code>x86_64</code> 那一列走：它们跑的是 <code>qemu-system-i386</code>，
+    和 64 位模拟器在同一个 QEMU 包里，所以能跑 x86_64 客户机的宿主都能跑它们。
+    在 Windows 上 AnyVM 会改用
     <code>qemu-system-x86_64.exe</code> 启动它们，因为 Windows 版 QEMU 只把 WHPX
     编进了那个二进制。
   </p>
   <p lang="en">
-    NetBSD's 32-bit <code>powerpc</code> (macppc) image is counted under the
-    <code>powerpc64</code> column, and its <code>alpha</code> image has no
-    column. Both are verified on Linux x86_64 hosts only, like
-    <code>sparc64</code>.
+    NetBSD's 32-bit <code>powerpc</code> (macppc) images for 11.0 and 11.1
+    are counted under the <code>powerpc64</code> column, and its
+    <code>alpha</code> image for 11.1 has no column. Both run under TCG only
+    and are verified on Linux x86_64 hosts only, like <code>sparc64</code>.
   </p>
   <p lang="zh">
-    NetBSD 的 32 位 <code>powerpc</code>（macppc）镜像算在 <code>powerpc64</code>
-    那一列里，它的 <code>alpha</code> 镜像没有单独一列。两者和 <code>sparc64</code>
-    一样，只在 Linux x86_64 宿主上验证过。
+    NetBSD 的 32 位 <code>powerpc</code>（macppc）镜像有 11.0 和 11.1，算在
+    <code>powerpc64</code> 那一列里。它的 <code>alpha</code> 11.1 镜像没有单独一列。
+    两者和 <code>sparc64</code> 一样，都只走 TCG，也只在 Linux x86_64 宿主上验证过。
   </p>
 
   <p lang="en">

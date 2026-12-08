@@ -352,10 +352,27 @@
 
   <h2 id="netbsd" data-fam="bsd">NetBSD</h2>
   <p class="meta">
-    <span>x86_64 &middot; aarch64 &middot; riscv64 &middot; sparc64 &middot; powerpc &middot; alpha</span>
+    <span>x86_64 &middot; i386 &middot; aarch64 &middot; riscv64 &middot; sparc64 &middot; powerpc &middot; alpha</span>
     <span><a href="https://github.com/anyvm-org/netbsd-builder">netbsd-builder</a></span>
   </p>
   <ul>
+    <li>
+      <span lang="en"><strong>32-bit x86 (<code>i386</code>): 10.2, 11.0 and 11.1.</strong>
+      The default is the host architecture, so specify <code>--arch i386</code>.
+      The images normally use <code>qemu-system-i386</code> on QEMU's <code>pc</code>
+      machine and use hardware acceleration where available (KVM, HVF or WHPX),
+      just like x86_64 guests. Sync support is the same as on x86_64:
+      <code>rsync</code>, <code>scp</code>, <code>sshfs</code>,
+      <code>nfs</code> and <code>tar</code>, plus <code>sys-nfs</code> on Linux
+      hosts.</span>
+      <span lang="zh"><strong>32 位 x86（<code>i386</code>）：10.2、11.0 和 11.1。</strong>
+      默认使用宿主架构，所以要指定 <code>--arch i386</code>。这些镜像通常用
+      <code>qemu-system-i386</code> 跑在 QEMU 的 <code>pc</code> 机型上，和
+      x86_64 客户机一样，有 KVM、HVF 或 WHPX 就用硬件加速。同步方式也和 x86_64
+      一样，支持 <code>rsync</code>、<code>scp</code>、<code>sshfs</code>、
+      <code>nfs</code> 和 <code>tar</code>，Linux 宿主还支持 <code>sys-nfs</code>。</span>
+      <div class="code"><pre><span class="s">$</span> anyvm --os netbsd --release 11.1 --arch i386</pre></div>
+    </li>
     <li>
       <span lang="en"><strong>32-bit <code>powerpc</code> and <code>alpha</code>:
       <code>powerpc</code> on 11.0 and 11.1, <code>alpha</code> on 11.1 only,
@@ -920,11 +937,11 @@
     <span><a href="https://github.com/anyvm-org/hurd-builder">hurd-builder</a></span>
   </p>
   <p lang="en">
-    Debian GNU/Hurd, the only guest that ships a 32-bit image as well:
-    <code>--arch i386</code>.
+    Debian GNU/Hurd ships both amd64 and i386 images. Use
+    <code>--arch i386</code> for the 32-bit image.
   </p>
   <p lang="zh">
-    Debian GNU/Hurd，唯一一个同时提供 32 位镜像的系统：<code>--arch i386</code>。
+    Debian GNU/Hurd 同时提供 amd64 和 i386 镜像。要用 32 位镜像，请指定 <code>--arch i386</code>。
   </p>
   <p lang="en">
     Hurd has no virtio drivers, so it runs on emulated legacy hardware. The

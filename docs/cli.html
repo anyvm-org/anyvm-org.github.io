@@ -140,10 +140,15 @@
       <code>i386</code>, <code>powerpc</code>, <code>alpha</code>.
       Availability varies per guest -- see
       <a href="/docs/guests.html">guest notes</a>.
+      ReactOS defaults to <code>i386</code>. GNU Hurd and NetBSD default to
+      the host architecture, so pass <code>--arch i386</code> to boot their
+      32-bit x86 images. NetBSD offers i386 on 10.2, 11.0 and 11.1.
       <div class="code"><pre><span class="s">$</span> anyvm --os netbsd --release 11.0 --arch sparc64</pre></div>
     </dd>
     <dd lang="zh">
       客户机 CPU 架构：<code>x86_64</code>、<code>aarch64</code>、<code>riscv64</code>、<code>s390x</code>、<code>powerpc64</code>、<code>ppc64le</code>、<code>sparc64</code>、<code>loongarch64</code>、<code>i386</code>、<code>powerpc</code>、<code>alpha</code>。每个系统支持哪些不一样，见<a href="/docs/guests.html">系统说明</a>。
+      ReactOS 默认使用 <code>i386</code>。GNU Hurd 和 NetBSD 默认使用宿主架构，要启动它们的
+      32 位 x86 镜像，请指定 <code>--arch i386</code>。NetBSD 的 i386 镜像有 10.2、11.0 和 11.1。
     </dd>
   </dl>
 
