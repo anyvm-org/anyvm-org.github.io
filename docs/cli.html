@@ -79,6 +79,7 @@
     <li><a href="#boot"><span lang="en">Boot and platform</span><span lang="zh">启动和平台</span></a></li>
     <li><a href="#exec"><span lang="en">Running a command</span><span lang="zh">直接跑命令</span></a></li>
     <li><a href="#headless"><span lang="en">Headless and service use</span><span lang="zh">无头和服务化运行</span></a></li>
+    <li><a href="#desktop"><span lang="en">Desktop app mode</span><span lang="zh">桌面应用模式</span></a></li>
   </ul>
 </aside>
 
@@ -192,10 +193,12 @@
     <dd lang="en">
       Pin a specific builder version, so you get the images from that release
       rather than the newest.
+      A leading <code>v</code> or <code>V</code> is accepted. For example, <code>--builder v2.0.1</code> equals <code>--builder 2.0.1</code>.
       <div class="code"><pre><span class="s">$</span> anyvm --os netbsd --builder 2.0.1</pre></div>
     </dd>
     <dd lang="zh">
       锁定某个 builder 版本，这样拿到的是那一次发布的镜像，而不是最新的。
+      版本号可以带 <code>v</code> 或 <code>V</code> 前缀。例如，<code>--builder v2.0.1</code> 等同于 <code>--builder 2.0.1</code>。
     </dd>
 
     <dt>--qcow2 &lt;path&gt;</dt>
@@ -751,8 +754,11 @@
       Stay in the foreground for the VM's whole life. On SIGTERM, SIGINT or
       SIGHUP, AnyVM sends an ACPI power-off through the QEMU monitor, waits for
       the guest to shut down, and kills QEMU if it has not exited in time. A
-      second signal kills it at once, and so does a guest that boots with ACPI
-      off. QEMU runs in its own process group, so a terminal's Ctrl-C reaches
+      second signal kills it at once. For a guest that boots with ACPI off,
+      <code>--desktop</code> tries the guest's shutdown command over its remote
+      channel before falling back to killing QEMU. With <code>--supervise</code>
+      alone, AnyVM kills QEMU immediately for these guests. QEMU runs in its
+      own process group, so a terminal's Ctrl-C reaches
       AnyVM first; QEMU's output goes to <code>&lt;vm&gt;.qemu.log</code>.
       Exit status: <code>0</code> when the guest powered off cleanly,
       <code>124</code> when QEMU had to be killed, and QEMU's own exit code when
@@ -762,22 +768,22 @@
       <code>--mon off</code>.
     </dd>
     <dd lang="zh">
-      整个 VM 生命周期都留在前台。收到 SIGTERM、SIGINT 或 SIGHUP 时，AnyVM 通过 QEMU monitor 发 ACPI 关机，等客户机自己关掉，到时还没退出就杀掉 QEMU。再来一个信号会立刻杀掉；以 ACPI 关闭方式启动的客户机也是立刻杀。QEMU 跑在自己的进程组里，所以终端上的 Ctrl-C 先到 AnyVM；QEMU 的输出写到 <code>&lt;vm&gt;.qemu.log</code>。退出码：客户机正常关机为 <code>0</code>，不得不杀掉 QEMU 时为 <code>124</code>，客户机起来以后 QEMU 自己退出则是 QEMU 的退出码；在这之前失败（包括 QEMU 在启动期间退出）为 <code>1</code>。它和 <code>--detach</code>、<wbr><code>--console</code>、<wbr><code>-- &lt;cmd&gt;</code>、<wbr><code>--attach</code>、<wbr><code>--mon off</code> 冲突。
+      整个 VM 生命周期都留在前台。收到 SIGTERM、SIGINT 或 SIGHUP 时，AnyVM 通过 QEMU monitor 发 ACPI 关机，等客户机自己关掉，到时还没退出就杀掉 QEMU。再来一个信号会立刻杀掉 QEMU。以 ACPI 关闭方式启动的客户机在 <code>--desktop</code> 模式下会先通过远程通道尝试运行客户机的关机命令，必要时才杀掉 QEMU。单独使用 <code>--supervise</code> 时，AnyVM 会立刻杀掉这类客户机的 QEMU 进程。QEMU 跑在自己的进程组里，所以终端上的 Ctrl-C 先到 AnyVM；QEMU 的输出写到 <code>&lt;vm&gt;.qemu.log</code>。退出码：客户机正常关机为 <code>0</code>，不得不杀掉 QEMU 时为 <code>124</code>，客户机起来以后 QEMU 自己退出则是 QEMU 的退出码；在这之前失败（包括 QEMU 在启动期间退出）为 <code>1</code>。它和 <code>--detach</code>、<wbr><code>--console</code>、<wbr><code>-- &lt;cmd&gt;</code>、<wbr><code>--attach</code>、<wbr><code>--mon off</code> 冲突。
     </dd>
 
     <dt>--shutdown-timeout-sec &lt;n&gt;</dt>
     <dd lang="en">
-      With <code>--supervise</code>: seconds to wait for the ACPI shutdown
+      With <code>--supervise</code>: seconds to wait for graceful power-off
       before killing QEMU. Default <code>90</code>.
     </dd>
     <dd lang="zh">
-      配合 <code>--supervise</code>：等 ACPI 关机多少秒，超时就杀掉 QEMU。默认 <code>90</code>。
+      配合 <code>--supervise</code>：等待客户机正常关机的秒数，超时就杀掉 QEMU。默认 <code>90</code>。
     </dd>
 
     <dt>--status-file &lt;path&gt;</dt>
     <dd lang="en">
       Write the VM's lifecycle to this file as JSON, replaced atomically on
-      every change. <code>state</code> moves through <code>starting</code>,
+      every change. In schema 1, <code>state</code> moves through <code>starting</code>,
       <code>booting</code>, <code>running</code>, <code>stopping</code> and
       <code>stopped</code> (or <code>failed</code>); <code>stop_reason</code> is
       <code>clean</code>, <code>forced</code>, <code>qemu-exit</code> or
@@ -796,7 +802,7 @@
       <code>--attach</code>, which starts no VM of its own.
     </dd>
     <dd lang="zh">
-      把 VM 的生命周期以 JSON 写到这个文件，每次变化都原子替换。<code>state</code> 依次经过 <code>starting</code>、<wbr><code>booting</code>、<wbr><code>running</code>、<wbr><code>stopping</code>、<wbr><code>stopped</code>（或 <code>failed</code>）；<code>stop_reason</code> 是 <code>clean</code>、<wbr><code>forced</code>、<wbr><code>qemu-exit</code> 或 <code>error</code>；<code>accel</code> 是实际使用的加速方式，包括 <code>tcg</code>。其余字段是 <code>schema</code>（<code>1</code>）、<wbr><code>anyvm_pid</code>、<wbr><code>qemu_pid</code>、<wbr><code>os</code>、<wbr><code>release</code>、<wbr><code>arch</code>、<wbr><code>ssh_port</code>、<wbr><code>serial_tcp</code>、<wbr><code>serial_log</code>、<wbr><code>monitor</code>、<wbr><code>qmp</code>、<wbr><code>forwards</code>、<wbr><code>supervised</code>、<wbr><code>exit_code</code> 和 <code>updated</code>（UTC）。参数检查一通过就写第一条记录，所以启动失败时不会留下上一次运行的旧记录；失败的运行以 <code>failed</code> 结束。只有 <code>--supervise</code> 会让这个文件一直更新到 VM 停止；不加时，最后一次写入就是 AnyVM 退出前那一次。它和 <code>--attach</code> 冲突，<code>--attach</code> 不启动自己的 VM。
+      把 VM 的生命周期以 JSON 写到这个文件，每次变化都原子替换。schema 1 的 <code>state</code> 依次经过 <code>starting</code>、<wbr><code>booting</code>、<wbr><code>running</code>、<wbr><code>stopping</code>、<wbr><code>stopped</code>（或 <code>failed</code>）；<code>stop_reason</code> 是 <code>clean</code>、<wbr><code>forced</code>、<wbr><code>qemu-exit</code> 或 <code>error</code>；<code>accel</code> 是实际使用的加速方式，包括 <code>tcg</code>。其余字段是 <code>schema</code>（<code>1</code>）、<wbr><code>anyvm_pid</code>、<wbr><code>qemu_pid</code>、<wbr><code>os</code>、<wbr><code>release</code>、<wbr><code>arch</code>、<wbr><code>ssh_port</code>、<wbr><code>serial_tcp</code>、<wbr><code>serial_log</code>、<wbr><code>monitor</code>、<wbr><code>qmp</code>、<wbr><code>forwards</code>、<wbr><code>supervised</code>、<wbr><code>exit_code</code> 和 <code>updated</code>（UTC）。参数检查一通过就写第一条记录，所以启动失败时不会留下上一次运行的旧记录；失败的运行以 <code>failed</code> 结束。只有 <code>--supervise</code> 会让这个文件一直更新到 VM 停止；不加时，最后一次写入就是 AnyVM 退出前那一次。它和 <code>--attach</code> 冲突，<code>--attach</code> 不启动自己的 VM。
     </dd>
 
     <dt>--dry-run</dt>
@@ -811,6 +817,296 @@
     </dd>
     <dd lang="zh">
       把 QEMU 命令行以 JSON 形式 <code>{"qemu": [...]}</code> 打印在标准输出的最后一行，然后退出，不启动 VM（可能仍会运行 <code>qemu-system-* --version</code> 探测）。它只用本地文件（<code>--qcow2</code> 镜像，或者 <code>--data-dir</code>、<wbr><code>--cache-dir</code> 里已经解压好的镜像），不创建任何文件，也不下载任何东西。
+    </dd>
+  </dl>
+
+  <h2 id="desktop"><span lang="en">Desktop app mode</span><span lang="zh">桌面应用模式</span></h2>
+
+  <div class="code"><pre><span class="s">$</span> anyvm --os freebsd --release 15.1 --desktop --status-file status.json \
+    --data-dir ./freebsd-desktop --window-title "FreeBSD 15.1"</pre></div>
+
+  <dl class="dl">
+    <dt>--desktop</dt>
+    <dd lang="en">
+      Requires <code>--status-file</code> and implies <code>--supervise</code>,
+      <code>--display native</code> and <code>--loopback-only</code>. It conflicts
+      with <code>--detach</code>, <code>--console</code>, <code>-- &lt;cmd&gt;</code>,
+      <code>--attach</code>, <code>--remote-vnc</code>, <code>--public</code>,
+      <code>--public-vnc</code>, <code>--public-ssh</code>, <code>--ssh-port off</code>,
+      <code>--mon off</code>, <code>--accept-vm-ssh</code> and <code>--sync sshfs</code>.
+      These conflicts are fatal. Use <code>rsync</code> or <code>scp</code>
+      for file sync that would otherwise need SSH access to the host.
+      AnyVM keeps <code>&lt;status-file&gt;.ssh_config</code> and
+      <code>&lt;status-file&gt;.known_hosts</code> next to the status file and
+      writes nothing under <code>~/.ssh</code>. It reports download and extraction
+      progress. If the guest does not answer before the boot timeout, AnyVM leaves
+      QEMU running with <code>state: "running"</code> and <code>reachable: false</code>.
+      It waits 5 seconds between further probes until the guest answers, QEMU
+      exits or the VM is stopped.
+    </dd>
+    <dd lang="zh">
+      必须指定 <code>--status-file</code>，并隐含启用 <code>--supervise</code>、
+      <code>--display native</code> 和 <code>--loopback-only</code>。
+      与 <code>--detach</code>、<wbr><code>--console</code>、<wbr><code>-- &lt;cmd&gt;</code>、<wbr><code>--attach</code>、<wbr><code>--remote-vnc</code>、<wbr><code>--public</code>、<wbr><code>--public-vnc</code>、<wbr><code>--public-ssh</code>、<wbr><code>--ssh-port off</code>、<wbr><code>--mon off</code>、<wbr><code>--accept-vm-ssh</code> 或
+      <code>--sync sshfs</code> 同用会报错退出。原本需要通过 SSH 访问宿主才能同步文件时，请改用 <code>rsync</code> 或 <code>scp</code>。
+      AnyVM 将 <code>&lt;status-file&gt;.ssh_config</code> 和
+      <code>&lt;status-file&gt;.known_hosts</code> 放在状态文件旁，不往 <code>~/.ssh</code> 写入任何文件。它会报告下载和解压进度。客户机在启动超时前没有响应时，AnyVM 会让 QEMU 继续运行，状态为 <code>state: "running"</code> 和 <code>reachable: false</code>。此后每次探测间隔 5 秒，直到客户机响应、QEMU 退出或 VM 被停止。
+    </dd>
+
+    <dt>--display native|vnc</dt>
+    <dd lang="en">
+      The default <code>vnc</code> keeps the usual VNC web console.
+      <code>native</code> opens QEMU's own window using <code>gtk</code> on
+      Linux and Windows or <code>cocoa</code> on macOS, without a VNC server, web proxy or tunnel.
+      Serial-only guests use a text console window when supported. An automatic
+      native text console conflicts with an explicit <code>--serial</code> or
+      <code>--console</code>. Microvm
+      guests and QEMU builds without the host's native display backend use
+      <code>-display none</code> and report <code>display: "none"</code> in
+      desktop status.
+    </dd>
+    <dd lang="zh">
+      默认的 <code>vnc</code> 保留原有的 VNC 网页控制台。<code>native</code>
+      打开 QEMU 自带的窗口，在 Linux 和 Windows 上使用 <code>gtk</code>，在 macOS 上使用 <code>cocoa</code>，无需 VNC 服务、网页代理或隧道。只有串口的客户机在支持时使用文本控制台窗口。自动启用的原生文本控制台与显式指定的 <code>--serial</code> 或 <code>--console</code> 冲突。Microvm 客户机和缺少宿主原生显示后端的 QEMU 使用 <code>-display none</code>，桌面模式的状态记录为 <code>display: "none"</code>。
+    </dd>
+
+    <dt>--window-title &lt;text&gt;</dt>
+    <dd lang="en">Set the QEMU window title with <code>-name</code>.</dd>
+    <dd lang="zh">通过 <code>-name</code> 设置 QEMU 窗口标题。</dd>
+
+    <dt>&lt;status-file&gt;.stop</dt>
+    <dd lang="en">
+      In desktop mode, AnyVM polls <code>&lt;status-file&gt;.stop</code> every
+      0.5 seconds from the first status record. It removes the file after
+      accepting the request. Signals still work.
+      <ul>
+        <li>Before QEMU launches, either request cancels the launch at the next
+          progress update or phase boundary and removes incomplete downloads
+          or extraction output. The final record is <code>stopped</code> with
+          <code>stop_reason: "cancelled"</code> and exit code <code>0</code>.</li>
+        <li>While QEMU runs, an empty file requests graceful power-off like the
+          first SIGTERM. If AnyVM is busy, it acts at the next stop check.
+          A file containing <code>force</code> kills QEMU even if the main
+          thread is blocked. The final record is <code>stopped</code> with
+          <code>stop_reason: "forced"</code> and exit code <code>124</code>.</li>
+        <li>When ACPI is off, desktop mode tries the guest's own shutdown command
+          over its SSH or telnet channel and waits for the guest to power off
+          before falling back to killing QEMU.</li>
+      </ul>
+    </dd>
+    <dd lang="zh">
+      桌面模式下，AnyVM 从写入第一条状态记录起，每 0.5 秒检查一次
+      <code>&lt;status-file&gt;.stop</code>。接受请求后会删除该文件，信号机制仍然有效。
+      <ul>
+        <li>QEMU 启动前，两种请求都会在下一次进度更新或进入下一阶段时取消启动，并清除下载或解压未完成的文件。最终状态为 <code>stopped</code>，<code>stop_reason: "cancelled"</code>，退出码为 <code>0</code>。</li>
+        <li>QEMU 运行时，空文件和第一次收到 SIGTERM 一样，会请求正常关机。AnyVM 正忙时会在下一次检查时处理。文件里写入 <code>force</code> 会立即杀掉 QEMU，即使主线程被阻塞。最终状态为 <code>stopped</code>，<code>stop_reason: "forced"</code>，退出码为 <code>124</code>。</li>
+        <li>ACPI 关闭时，桌面模式会通过客户机的 SSH 或 telnet 通道尝试运行其关机命令，等待客户机自行关机，必要时才杀掉 QEMU。</li>
+      </ul>
+    </dd>
+
+    <dt>--status-file &lt;path&gt; (schema 2)</dt>
+    <dd lang="en">
+      Only <code>--desktop</code> writes <code>schema: 2</code>. It retains
+      every schema-1 field and adds the following fields and states.
+      <ul>
+        <li><code>state</code> is <code>starting</code>, <code>downloading</code>,
+          <code>extracting</code>, <code>booting</code>, <code>running</code>,
+          <code>stopping</code>, <code>stopped</code> or <code>failed</code>.</li>
+        <li><code>reachable</code> starts as <code>false</code> and turns
+          <code>true</code> when the guest answers over SSH or telnet.
+          Entering <code>stopping</code>, <code>stopped</code> or
+          <code>failed</code> sets it to <code>false</code> and clears
+          <code>ssh_command</code> to <code>null</code>.</li>
+        <li><code>shutdown</code> describes how a graceful stop works.
+          <code>acpi</code> sends ACPI power-off through the QEMU monitor.
+          <code>guest-command</code> uses the guest's shutdown command over SSH
+          or telnet and works only while <code>reachable</code> is <code>true</code>.
+          With <code>none</code>, a graceful stop kills QEMU. The field is
+          <code>null</code> until the QEMU command is known and keeps its value
+          through <code>stopping</code>, <code>stopped</code> and <code>failed</code>.</li>
+        <li><code>progress</code> is an object such as
+          <code>{"phase": "download", "done": 0, "total": null}</code>.
+          <code>phase</code> is <code>download</code> or <code>extract</code>,
+          <code>done</code> counts bytes, and <code>total</code> is
+          <code>null</code> when unknown. The entire field is <code>null</code>
+          outside <code>downloading</code> and <code>extracting</code>.</li>
+        <li><code>builder</code> is the selected builder tag, such as
+          <code>v2.2.9</code>, or <code>null</code> if no tag is known yet.</li>
+        <li><code>display</code> is <code>window</code>, <code>text-console</code>
+          or <code>none</code>.</li>
+        <li><code>ssh_command</code> is the SSH argument list using the private
+          <code>&lt;status-file&gt;.ssh_config</code> and guest alias. It is <code>null</code>
+          until the guest is reachable and stays <code>null</code> for telnet guests.</li>
+        <li><code>stop_reason</code> adds <code>cancelled</code> to the schema-1 values
+          <code>clean</code>, <code>forced</code>, <code>qemu-exit</code> and <code>error</code>.</li>
+      </ul>
+      <p>If a reader temporarily holds the status file open on Windows, AnyVM retries
+        replacing it for up to 2 seconds.</p>
+      A running VM's status file includes these fields.
+      <div class="code"><pre>{
+  "schema": 2,
+  "state": "running",
+  "reachable": true,
+  "shutdown": "acpi",
+  "progress": null,
+  "builder": "v2.2.9",
+  "display": "window",
+  "ssh_command": ["ssh", "-F", "/data/status.json.ssh_config", "freebsd-vm"]
+}</pre></div>
+    </dd>
+    <dd lang="zh">
+      只有 <code>--desktop</code> 才会写入 <code>schema: 2</code>。
+      它保留 schema 1 的所有字段，并增加下面的字段和状态值。
+      <ul>
+        <li><code>state</code> 取值为 <code>starting</code>、<wbr><code>downloading</code>、<wbr><code>extracting</code>、<wbr><code>booting</code>、<wbr><code>running</code>、<wbr><code>stopping</code>、<wbr><code>stopped</code> 或 <code>failed</code>。</li>
+        <li><code>reachable</code> 初始为 <code>false</code>，客户机通过 SSH 或 telnet 响应后变为 <code>true</code>。进入 <code>stopping</code>、<wbr><code>stopped</code> 或 <code>failed</code> 时，它恢复为 <code>false</code>，<code>ssh_command</code> 清空为 <code>null</code>。</li>
+        <li><code>shutdown</code> 表示正常停止请求采用的关机方式。<code>acpi</code> 通过 QEMU monitor 发送 ACPI 关机请求。<code>guest-command</code> 通过 SSH 或 telnet 执行客户机的关机命令，仅在 <code>reachable</code> 为 <code>true</code> 时有效。若为 <code>none</code>，正常停止请求会杀掉 QEMU 进程。QEMU 命令行确定前，该字段为 <code>null</code>，确定后在 <code>stopping</code>、<wbr><code>stopped</code> 和 <code>failed</code> 状态中保留其值。</li>
+        <li><code>progress</code> 是一个对象，例如
+          <code>{"phase": "download", "done": 0, "total": null}</code>。
+          <code>phase</code> 为 <code>download</code> 或 <code>extract</code>，
+          <code>done</code> 是已处理的字节数，总量未知时 <code>total</code> 为
+          <code>null</code>。在 <code>downloading</code> 和 <code>extracting</code>
+          之外，整个字段为 <code>null</code>。</li>
+        <li><code>builder</code> 是实际选用的 builder 标签，例如 <code>v2.2.9</code>，尚未确定时为 <code>null</code>。</li>
+        <li><code>display</code> 取值为 <code>window</code>、<wbr><code>text-console</code> 或 <code>none</code>。</li>
+        <li><code>ssh_command</code> 是使用专用 <code>&lt;status-file&gt;.ssh_config</code> 和客户机别名的 SSH 参数列表。客户机可连接前为 <code>null</code>，使用 telnet 的客户机始终为 <code>null</code>。</li>
+        <li><code>stop_reason</code> 在 schema 1 的 <code>clean</code>、<wbr><code>forced</code>、<wbr><code>qemu-exit</code> 和 <code>error</code> 之外，新增 <code>cancelled</code>。</li>
+      </ul>
+      <p>在 Windows 上，如果读取方暂时占用状态文件，AnyVM 会重试替换，最多等待 2 秒。</p>
+      以下是运行中的 VM 状态文件里的部分字段。
+      <div class="code"><pre>{
+  "schema": 2,
+  "state": "running",
+  "reachable": true,
+  "shutdown": "acpi",
+  "progress": null,
+  "builder": "v2.2.9",
+  "display": "window",
+  "ssh_command": ["ssh", "-F", "/data/status.json.ssh_config", "freebsd-vm"]
+}</pre></div>
+    </dd>
+
+    <dt>--catalog</dt>
+    <dd lang="en">
+      Both <code>--catalog</code> and <code>--host-info</code> print one
+      JSON object on one line to stdout and exit <code>0</code>. Neither
+      starts a VM or requires <code>--os</code>. Only <code>--catalog</code>
+      uses the network.
+      <p><code>--catalog</code> lists guest releases and architectures from
+        builder indexes. It honors <code>--cache-dir</code> for builder indexes
+        and cached images. <code>image_size</code> is the size in bytes of the
+        cached <code>.qcow2</code> file, or of the compressed image if only
+        that file is cached. It is <code>null</code> when neither is cached.
+        The query does not request images. <code>accel</code> is <code>true</code>
+        for <code>x86_64</code> and <code>i386</code> guests on an
+        <code>x86_64</code> host and for <code>aarch64</code> guests on an
+        <code>aarch64</code> host, regardless of whether acceleration is
+        currently enabled. The <code>default</code> release is the one AnyVM
+        selects on that host when <code>--release</code> is omitted.</p>
+      <ul>
+        <li><code>window</code> means the guest can use the graphical QEMU window.</li>
+        <li><code>text-console</code> means the guest matches AnyVM's automatic serial console rules.</li>
+        <li><code>ssh-terminal</code> means the guest needs a pinned QEMU build on Linux x86_64 that lacks GTK.</li>
+        <li><code>unavailable</code> applies to RISC OS because its keyboard does not work under QEMU.
+          <code>reason</code> explains why and is <code>null</code> for other views.</li>
+      </ul>
+      <div class="code"><pre><span class="s">$</span> anyvm --catalog --cache-dir ./image-cache</pre></div>
+      <div class="code"><pre>{
+  "schema": 1,
+  "host": {"os": "linux", "arch": "x86_64"},
+  "oses": [
+    {"os": "freebsd", "name": "FreeBSD",
+     "releases": [
+       {"release": "15.1", "default": true,
+        "arches": [
+          {"arch": "x86_64", "view": "window", "reason": null,
+           "accel": true, "builder": "v2.2.9", "image_size": null}
+        ]}
+     ]}
+  ]
+}</pre></div>
+    </dd>
+    <dd lang="zh">
+      <code>--catalog</code> 和 <code>--host-info</code> 都只向标准输出写一行 JSON，
+      其中包含一个对象，然后以退出码 <code>0</code> 退出。两者都不启动 VM，也不需要
+      <code>--os</code>。只有 <code>--catalog</code> 会使用网络。
+      <p><code>--catalog</code> 从 builder 索引列出客户机版本和架构，并使用
+        <code>--cache-dir</code> 中的索引及镜像缓存。<code>image_size</code>
+        是缓存中 <code>.qcow2</code> 文件的字节数。仅缓存了压缩镜像时，取压缩文件的大小。两种文件都没有时为 <code>null</code>。查询不会请求镜像文件。<code>x86_64</code>
+        宿主上的 <code>x86_64</code> 和 <code>i386</code> 客户机，以及
+        <code>aarch64</code> 宿主上的 <code>aarch64</code> 客户机，其 <code>accel</code>
+        为 <code>true</code>，与宿主当前是否启用硬件加速无关。<code>default</code> 标明在该宿主上省略 <code>--release</code> 时 AnyVM 选择的版本。</p>
+      <ul>
+        <li><code>window</code> 表示客户机可以使用 QEMU 的图形窗口。</li>
+        <li><code>text-console</code> 表示客户机符合 AnyVM 自动启用串口控制台的规则。</li>
+        <li><code>ssh-terminal</code> 表示客户机在 Linux x86_64 上需要不带 GTK 的固定版本 QEMU。</li>
+        <li><code>unavailable</code> 适用于 RISC OS，因为它的键盘在 QEMU 下无法使用。
+          <code>reason</code> 说明原因，其他显示类型的此字段为 <code>null</code>。</li>
+      </ul>
+      <div class="code"><pre><span class="s">$</span> anyvm --catalog --cache-dir ./image-cache</pre></div>
+      <div class="code"><pre>{
+  "schema": 1,
+  "host": {"os": "linux", "arch": "x86_64"},
+  "oses": [
+    {"os": "freebsd", "name": "FreeBSD",
+     "releases": [
+       {"release": "15.1", "default": true,
+        "arches": [
+          {"arch": "x86_64", "view": "window", "reason": null,
+           "accel": true, "builder": "v2.2.9", "image_size": null}
+        ]}
+     ]}
+  ]
+}</pre></div>
+    </dd>
+
+    <dt>--host-info</dt>
+    <dd lang="en">
+      Reports the host's native display backend, QEMU binaries and their
+      capabilities, the current accelerator status, and the SSH and zstd
+      backends. QEMU binaries are probed in parallel. AnyVM checks HVF
+      availability on x86_64 and aarch64 macOS hosts, and KVM availability
+      on x86_64, aarch64, IBM Z and POWER Linux hosts. Missing QEMU binaries
+      have a <code>null</code> path and
+      version and an empty <code>displays</code> list. <code>accel.kind</code>
+      is <code>kvm</code>, <code>hvf</code>, <code>whpx</code> or <code>null</code>.
+      <code>accel.problem</code> is <code>none</code>, <code>whpx-disabled</code>,
+      <code>kvm-no-access</code>, <code>kvm-missing</code> or <code>unsupported</code>.
+      <code>ssh</code> is a path or <code>null</code>, and <code>zstd</code>
+      is <code>builtin</code>, <code>executable</code> or <code>null</code>.
+      <div class="code"><pre><span class="s">$</span> anyvm --host-info</pre></div>
+      <div class="code"><pre>{
+  "schema": 1,
+  "host": {"os": "linux", "arch": "x86_64"},
+  "native_display": "gtk",
+  "qemu": [
+    {"arch": "x86_64", "binary": "qemu-system-x86_64", "path": null,
+     "version": null, "displays": []}
+  ],
+  "accel": {"kind": "kvm", "available": false, "problem": "kvm-missing"},
+  "ssh": "/usr/bin/ssh",
+  "zstd": "builtin"
+}</pre></div>
+    </dd>
+    <dd lang="zh">
+      报告宿主的原生显示后端、QEMU 可执行文件及其能力、硬件加速的当前状态，以及 SSH 和 zstd 后端。各个 QEMU 可执行文件会并行探测。AnyVM 会检查 x86_64 和 aarch64 macOS 宿主的 HVF 可用性，以及 x86_64、aarch64、IBM Z 和 POWER Linux 宿主的 KVM 可用性。找不到对应的 QEMU 可执行文件时，路径和版本为 <code>null</code>，
+      <code>displays</code> 为空列表。<code>accel.kind</code> 为 <code>kvm</code>、<wbr><code>hvf</code>、<wbr><code>whpx</code> 或 <code>null</code>。<code>accel.problem</code> 为
+      <code>none</code>、<wbr><code>whpx-disabled</code>、<wbr><code>kvm-no-access</code>、<wbr><code>kvm-missing</code> 或 <code>unsupported</code>。
+      <code>ssh</code> 是路径或 <code>null</code>，<code>zstd</code>
+      为 <code>builtin</code>、<wbr><code>executable</code> 或 <code>null</code>。
+      <div class="code"><pre><span class="s">$</span> anyvm --host-info</pre></div>
+      <div class="code"><pre>{
+  "schema": 1,
+  "host": {"os": "linux", "arch": "x86_64"},
+  "native_display": "gtk",
+  "qemu": [
+    {"arch": "x86_64", "binary": "qemu-system-x86_64", "path": null,
+     "version": null, "displays": []}
+  ],
+  "accel": {"kind": "kvm", "available": false, "problem": "kvm-missing"},
+  "ssh": "/usr/bin/ssh",
+  "zstd": "builtin"
+}</pre></div>
     </dd>
   </dl>
 
