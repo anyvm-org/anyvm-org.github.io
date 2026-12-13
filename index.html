@@ -347,7 +347,13 @@
                aria-label="AnyVM: 28 operating systems in 88 seconds">
           <a href="/assets/anyvm-tour.mp4">AnyVM (MP4, 1:28)</a>
         </video>
-        <button type="button" aria-label="Exit expanded view">
+        <button type="button" class="tour-fullscreen" aria-label="Enter fullscreen" hidden>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+            <path d="M8 3v5H3m14 0h-5V3m0 14v-5h5M3 12h5v5"/>
+          </svg>
+        </button>
+        <button type="button" class="tour-close" aria-label="Exit expanded view">
           <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M4 4l12 12M4 16L16 4"/>
           </svg>

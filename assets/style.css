@@ -828,13 +828,24 @@ code, kbd, samp, pre { font-family: var(--mono); }
   overflow: hidden; border-radius: var(--r); background: #000;
 }
 .tour-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tour-frame button { display: none; }
+.tour-frame video[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button { display: none; }
 .tour-frame.expanded { position: fixed; z-index: 60; border-radius: 0; }
-.tour-frame.expanded button {
-  display: grid; place-items: center; position: absolute;
+.tour-frame button {
+  display: none; place-items: center; position: absolute;
   right: 16px; top: 16px; width: 44px; height: 44px; cursor: pointer;
   color: var(--chalk); background: rgba(0, 0, 0, 0.68);
   border: 1px solid var(--haze); border-radius: 50%;
+}
+.tour-frame .tour-fullscreen:not([hidden]),
+.tour-frame.expanded .tour-close { display: grid; }
+.tour-frame.expanded .tour-fullscreen { right: 68px; }
+.tour-frame:fullscreen .tour-close { display: none; }
+.tour-frame:fullscreen .tour-fullscreen { right: 16px; }
+.tour-frame:not(:fullscreen) .tour-fullscreen path:last-child,
+.tour-frame:fullscreen .tour-fullscreen path:first-child { display: none; }
+@media (max-width: 600px) {
+  .tour-frame button { width: 36px; height: 36px; top: 6px; right: 6px; }
+  .tour-frame.expanded:not(:fullscreen) .tour-fullscreen { right: 48px; }
 }
 
 /* ---------- 8. Code ---------- */

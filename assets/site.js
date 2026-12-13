@@ -552,9 +552,10 @@
     var frame = document.querySelector(".tour-frame");
     if (!frame) { return; }
     var video = frame.querySelector("video");
+    var fullscreen = frame.querySelector(".tour-fullscreen");
     var inlineSrc = video.getAttribute("src");
     var hdSrc = video.getAttribute("data-hd-src");
-    var motion = null, standby = null, pending = null;
+    var motion = null, standby = null;
     var nativeFull = false, watching = false, observer;
 
     function play() {
@@ -570,19 +571,10 @@
       unused.load();
     }
 
-    // Browser fullscreen owns a specific video element. Keep that element and
-    // restore its state even if the user exits before the new source loads.
-    function loadInPlace(src) {
-      if (video.getAttribute("src") === src) { return; }
-      if (!pending) {
-        pending = { time: video.currentTime, rate: video.playbackRate, playing: !video.paused && !video.ended };
-      }
-      video.src = src;
-    }
-
-    // In page view, keep the visible video playing throughout the resize.
+    // Keep the visible video playing throughout the resize and network load.
     // Decode the other rendition off screen and only swap on a matching frame.
     function prepareSource(src) {
+      if (standby && standby.getAttribute("src") === src) { return; }
       discardStandby();
       if (video.getAttribute("src") === src) { return; }
       var next = video.cloneNode(false);
@@ -608,7 +600,8 @@
         if (standby !== next) { return; }
         var time = video.ended ? 0 : video.currentTime;
         var drift = time - next.currentTime;
-        if (!next.seeking && next.readyState >= 2) {
+        var ready = video.paused ? next.HAVE_CURRENT_DATA : next.HAVE_FUTURE_DATA;
+        if (!next.seeking && next.readyState >= ready) {
           if (video.paused !== next.paused) {
             if (video.paused) { next.pause(); }
             else { next.play().catch(cancelNext); }
@@ -660,36 +653,40 @@
       if (observer) { observer.disconnect(); }
     }
 
-    function nativeMode(full) {
-      if (nativeFull === full) { return; }
+    function nativeMode(el) {
+      var full = el === frame || el === video;
+      if (!full && !nativeFull) { return; }
       stopWatching();
       nativeFull = full;
-      discardStandby();
-      loadInPlace(full || frame.classList.contains("expanded") ? hdSrc : inlineSrc);
+      fullscreen.setAttribute("aria-label", full ? "Exit fullscreen" : "Enter fullscreen");
+      // A platform video-only player cannot swap elements while fullscreen.
+      if (el === video) { discardStandby(); return; }
+      prepareSource(full || frame.classList.contains("expanded") ? hdSrc : inlineSrc);
     }
 
     function bindVideo() {
       video.addEventListener("ended", restore);
-      video.addEventListener("loadedmetadata", function () {
-        if (!pending) { return; }
-        var state = pending;
-        pending = null;
-        video.currentTime = state.time;
-        video.playbackRate = state.rate;
-        if (state.playing) { play(); }
-      });
-      video.addEventListener("error", function () { loadInPlace(inlineSrc); });
-      video.addEventListener("webkitbeginfullscreen", function () { nativeMode(true); });
-      video.addEventListener("webkitendfullscreen", function () { nativeMode(false); });
+      video.addEventListener("error", function () { prepareSource(inlineSrc); });
+      video.addEventListener("webkitbeginfullscreen", function () { nativeMode(video); });
+      video.addEventListener("webkitendfullscreen", function () { nativeMode(null); });
     }
     bindVideo();
     function onFullscreenChange() {
-      nativeMode((document.fullscreenElement || document.webkitFullscreenElement) === video);
+      nativeMode(document.fullscreenElement || document.webkitFullscreenElement);
     }
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    // Fullscreen the frame so the current decoder stays live until HD is ready.
+    if (document.fullscreenEnabled && frame.requestFullscreen) {
+      fullscreen.hidden = false;
+      if (video.controlsList) { video.controlsList.add("nofullscreen"); }
+      fullscreen.addEventListener("click", function () {
+        var action = document.fullscreenElement === frame ? document.exitFullscreen() : frame.requestFullscreen();
+        action.catch(function () { resize(!frame.classList.contains("expanded")); });
+      });
+    }
     window.addEventListener("scroll", restore, { passive: true });
-    frame.querySelector("button").addEventListener("click", restore);
+    frame.querySelector(".tour-close").addEventListener("click", restore);
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") { restore(); }
     });
