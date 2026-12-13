@@ -549,20 +549,172 @@
   /* ---- Home page video --------------------------------------------- */
 
   function wireTour() {
-    var video = document.querySelector(".tour video");
-    var button = document.querySelector(".tour button");
-    if (!video || !button) { return; }
+    var frame = document.querySelector(".tour-frame");
+    if (!frame) { return; }
+    var video = frame.querySelector("video");
+    var inlineSrc = video.getAttribute("src");
+    var hdSrc = video.getAttribute("data-hd-src");
+    var motion = null, standby = null, pending = null;
+    var nativeFull = false, watching = false, observer;
 
-    // Use the entire poster as the first play button. Without JS the
-    // native controls are available from the start.
-    button.addEventListener("click", function () {
-      button.hidden = true;
-      video.controls = true;
-      video.focus({ preventScroll: true });
+    function play() {
       video.play().catch(function () { /* Leave the native controls available. */ });
+    }
+
+    function discardStandby() {
+      if (!standby) { return; }
+      var unused = standby;
+      standby = null;
+      unused.pause();
+      unused.removeAttribute("src");
+      unused.load();
+    }
+
+    // Browser fullscreen owns a specific video element. Keep that element and
+    // restore its state even if the user exits before the new source loads.
+    function loadInPlace(src) {
+      if (video.getAttribute("src") === src) { return; }
+      if (!pending) {
+        pending = { time: video.currentTime, rate: video.playbackRate, playing: !video.paused && !video.ended };
+      }
+      video.src = src;
+    }
+
+    // In page view, keep the visible video playing throughout the resize.
+    // Decode the other rendition off screen and only swap on a matching frame.
+    function prepareSource(src) {
+      discardStandby();
+      if (video.getAttribute("src") === src) { return; }
+      var next = video.cloneNode(false);
+      standby = next;
+      next.muted = true;
+      next.removeAttribute("poster");
+      function cancelNext() {
+        if (standby === next) { discardStandby(); }
+      }
+      next.addEventListener("error", cancelNext, { once: true });
+      next.addEventListener("loadedmetadata", function () {
+        if (standby !== next) { return; }
+        next.currentTime = video.ended ? 0 : video.currentTime;
+        if (!video.paused) {
+          next.playbackRate = video.playbackRate;
+          next.play().catch(cancelNext);
+        }
+        requestAnimationFrame(sync);
+      }, { once: true });
+      next.src = src;
+
+      function sync() {
+        if (standby !== next) { return; }
+        var time = video.ended ? 0 : video.currentTime;
+        var drift = time - next.currentTime;
+        if (!next.seeking && next.readyState >= 2) {
+          if (video.paused !== next.paused) {
+            if (video.paused) { next.pause(); }
+            else { next.play().catch(cancelNext); }
+          }
+          if (Math.abs(drift) > 0.5 || (video.paused && Math.abs(drift) > 0.01)) {
+            next.currentTime = time;
+          } else if (!motion && !video.seeking && Math.abs(drift) <= 0.012) {
+            var focused = document.activeElement === video;
+            standby = null;
+            next.playbackRate = video.playbackRate;
+            next.volume = video.volume;
+            video.pause();
+            next.muted = video.muted;
+            video.replaceWith(next);
+            video = next;
+            bindVideo();
+            if (focused) { video.focus({ preventScroll: true }); }
+            return;
+          } else {
+            // Close small timing gaps without repeatedly seeking the decoder.
+            next.playbackRate = Math.min(16, Math.max(0.25, video.playbackRate + drift * 4));
+          }
+        }
+        requestAnimationFrame(sync);
+      }
+    }
+
+    function resize(expand) {
+      if (frame.classList.contains("expanded") === expand) { return; }
+      var start = frame.getBoundingClientRect();
+      if (motion) { motion.cancel(); motion = null; }
+      frame.classList.toggle("expanded", expand);
+      if (frame.animate) {
+        var end = frame.getBoundingClientRect();
+        motion = frame.animate([
+          { left: (start.left - end.left) + "px", top: (start.top - end.top) + "px",
+            width: start.width + "px", height: start.height + "px" },
+          { left: "0px", top: "0px", width: end.width + "px", height: end.height + "px" }
+        ], { duration: expand ? 560 : 340, easing: "cubic-bezier(.25,.7,.3,1)" });
+        motion.onfinish = function () { motion = null; };
+      }
+      if (!nativeFull) { prepareSource(expand ? hdSrc : inlineSrc); }
+    }
+
+    function restore() { resize(false); }
+
+    function stopWatching() {
+      watching = false;
+      if (observer) { observer.disconnect(); }
+    }
+
+    function nativeMode(full) {
+      if (nativeFull === full) { return; }
+      stopWatching();
+      nativeFull = full;
+      discardStandby();
+      loadInPlace(full || frame.classList.contains("expanded") ? hdSrc : inlineSrc);
+    }
+
+    function bindVideo() {
+      video.addEventListener("ended", restore);
+      video.addEventListener("loadedmetadata", function () {
+        if (!pending) { return; }
+        var state = pending;
+        pending = null;
+        video.currentTime = state.time;
+        video.playbackRate = state.rate;
+        if (state.playing) { play(); }
+      });
+      video.addEventListener("error", function () { loadInPlace(inlineSrc); });
+      video.addEventListener("webkitbeginfullscreen", function () { nativeMode(true); });
+      video.addEventListener("webkitendfullscreen", function () { nativeMode(false); });
+    }
+    bindVideo();
+    function onFullscreenChange() {
+      nativeMode((document.fullscreenElement || document.webkitFullscreenElement) === video);
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    window.addEventListener("scroll", restore, { passive: true });
+    frame.querySelector("button").addEventListener("click", restore);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { restore(); }
     });
-    video.controls = false;
-    button.hidden = false;
+
+    // Only the first uninterrupted, visible autoplay can expand the player.
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(function (entries) {
+        if (entries[0].intersectionRatio < 0.5) {
+          if (watching) { stopWatching(); }
+        } else if (!watching) {
+          watching = true;
+          video.muted = true;
+          play();
+        }
+      }, { threshold: 0.5 });
+      video.addEventListener("play", function () { if (!watching) { stopWatching(); } }, { once: true });
+      video.addEventListener("pause", stopWatching, { once: true });
+      video.addEventListener("seeking", stopWatching, { once: true });
+      video.addEventListener("timeupdate", function () {
+        if (!watching || video.currentTime < 5 || video.paused) { return; }
+        stopWatching();
+        if (!document.hidden) { resize(true); }
+      });
+      observer.observe(frame);
+    }
   }
 
   /* ---- Go ---------------------------------------------------------- */
