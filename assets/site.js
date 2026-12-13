@@ -546,6 +546,25 @@
     });
   }
 
+  /* ---- Home page video --------------------------------------------- */
+
+  function wireTour() {
+    var video = document.querySelector(".tour video");
+    var button = document.querySelector(".tour button");
+    if (!video || !button) { return; }
+
+    // Use the entire poster as the first play button. Without JS the
+    // native controls are available from the start.
+    button.addEventListener("click", function () {
+      button.hidden = true;
+      video.controls = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(function () { /* Leave the native controls available. */ });
+    });
+    video.controls = false;
+    button.hidden = false;
+  }
+
   /* ---- Go ---------------------------------------------------------- */
 
   // Each feature is independent, so one failing must not take the others with
@@ -571,6 +590,7 @@
     step("theme", wireTheme);
     step("copy buttons", addCopyButtons);
     step("tabs", wireTabs);
+    step("video", wireTour);
     step("scroll spy", wireScrollSpy);
     step("hero names", layoutHeroNames);
     step("typer", wireTyper);

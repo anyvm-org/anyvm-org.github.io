@@ -817,6 +817,34 @@ code, kbd, samp, pre { font-family: var(--mono); }
 
 @media (max-width: 720px) { .section { padding: 52px 0; } }
 
+#video { padding: clamp(24px, 6svh, 64px) 0; }
+.tour {
+  position: relative; margin: 0 auto;
+  /* Fit the frame below the sticky nav, allowing for both section gutters. */
+  max-width: calc((88svh - 76px) * 16 / 9);
+  background: var(--ink); border-radius: var(--r);
+}
+.tour video { display: block; width: 100%; height: auto; border-radius: inherit; }
+.tour button {
+  position: absolute; inset: 0; cursor: pointer;
+  background: none; border: 0; border-radius: inherit; color: var(--fg);
+}
+.tour button span {
+  position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; border-radius: 24px;
+  font: 600 0.94rem var(--mono);
+  background: var(--chalk); color: var(--ink);
+}
+.tour button:hover span, .tour button:focus-visible span { background: #fff; }
+@media (max-width: 600px), (max-height: 480px) {
+  .tour button span {
+    left: 4%; transform: none; gap: 6px;
+    padding: 5px 12px; font-size: 0.8rem;
+  }
+  .tour button svg { width: 14px; height: 14px; }
+}
+
 /* ---------- 8. Code ---------- */
 
 .code {
