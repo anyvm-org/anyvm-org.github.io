@@ -677,12 +677,19 @@
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
     // Fullscreen the frame so the current decoder stays live until HD is ready.
+    function toggleFullscreen() {
+      var action = document.fullscreenElement === frame ? document.exitFullscreen() : frame.requestFullscreen();
+      action.catch(function () { resize(!frame.classList.contains("expanded")); });
+    }
     if (document.fullscreenEnabled && frame.requestFullscreen) {
       fullscreen.hidden = false;
       if (video.controlsList) { video.controlsList.add("nofullscreen"); }
-      fullscreen.addEventListener("click", function () {
-        var action = document.fullscreenElement === frame ? document.exitFullscreen() : frame.requestFullscreen();
-        action.catch(function () { resize(!frame.classList.contains("expanded")); });
+      fullscreen.addEventListener("click", toggleFullscreen);
+      // The video element is replaced when the resolution changes.
+      frame.addEventListener("dblclick", function (ev) {
+        if (ev.target !== video) { return; }
+        ev.preventDefault();
+        toggleFullscreen();
       });
     }
     window.addEventListener("scroll", restore, { passive: true });
